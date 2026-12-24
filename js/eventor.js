@@ -1,6 +1,5 @@
-// Adres działającej aplikacji Eventor, np. 'https://eventor.example/'.
-// Dopóki jest pusty, wszystkie odnośniki do Eventora pozostają ukryte.
-export const EVENTOR_URL = '';
+// Adres działającej aplikacji Eventor. Gdy jest pusty, odnośniki do niej są ukryte.
+export const EVENTOR_URL = 'https://eventor.ai.studio/';
 
 // data-eventor="workspace" prowadzi do ekranu #/workspace; po zalogowaniu Eventor od razu go otwiera.
 export function linkEventor(url = EVENTOR_URL) {
