@@ -16,7 +16,8 @@
 <header data-on="blue">
   <a class="brand" href="#start"><span data-emblem></span>STN GUMed</a>
   <nav aria-label="Główna">
-    <a href="#o-nas">O nas</a><a href="#kola">Koła</a><a href="#poradnik">Poradnik</a><a href="#issc">ISSC</a><a data-eventor hidden>Eventor</a><a class="btn" data-eventor="rejestracja" href="#dolacz">Zarejestruj się</a>
+    <div id="linki"><a href="#o-nas">O nas</a><a href="#kola">Koła</a><a href="#poradnik">Poradnik</a><a href="#issc">ISSC</a><a data-eventor hidden>Eventor</a></div><a class="btn" data-eventor="rejestracja" href="#dolacz">Zarejestruj się</a>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="linki" aria-label="Menu"><span></span></button>
   </nav>
 </header>
 <main>
@@ -51,9 +52,8 @@
       <p>Wybierz koło, a jego nazwa pojawi się na etykiecie szkiełka pod mikroskopem. Na mapie chromosomów za nim zaświecą się przykładowe geny z tej dziedziny.</p>
       <label for="szukaj">Szukaj koła</label>
       <input id="szukaj" type="search" placeholder="np. kardiologia" autocomplete="off">
-      <div id="dziedziny" role="group" aria-label="Dziedzina"></div>
-      <ul id="lista"></ul>
-      <p id="brak" hidden>Nie ma koła o takiej nazwie. Skróć wyszukiwanie albo wybierz „Wszystkie”.</p>
+      <p id="wynik" role="status"></p>
+      <div id="lista"></div>
       <p class="note">Nazwy skrócone na podstawie bazy STN, odczyt z grudnia 2026. Lista może nie być pełna. Opiekunów i kontakty podaje <a href="https://stn.gumed.edu.pl/67192.html">baza kół na stronie uczelni</a>.</p>
     </div>
     <div class="stage" data-stage><p id="preparat" aria-live="polite">Wskaż koło na liście</p></div>
