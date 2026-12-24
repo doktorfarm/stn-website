@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>STN GUMed</title>
-<meta name="claude:search" content="Website of a student scientific society at a medical university, in Polish. A 3D microscope comes apart, rotates and is put back together as you scroll. Browse and search science clubs, read about the research guide and conference, and find how to join. Petrol and pale cyan colours.">
+<meta name="claude:search" content="Website of a student scientific society at a medical university, in Polish. A 3D microscope comes apart, rotates and is put back together as you scroll. Browse and search science clubs, read about the research guide and conference, and find how to join. Cobalt and pale indigo colours. Real human chromosome maps surround the microscope.">
 <meta name="description" content="Studenckie Towarzystwo Naukowe Gdańskiego Uniwersytetu Medycznego: koła naukowe, konferencja ISSC, poradnik i zapisy.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08687f">
+<meta name="theme-color" content="#2b45e6">
 <link rel="preload" href="fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <a class="skip" href="#o-nas">Przejdź do treści</a>
 <canvas id="scena" aria-hidden="true"></canvas>
-<header data-on="petrol">
+<header data-on="blue">
   <a class="brand" href="#start"><span data-emblem></span>STN GUMed</a>
   <nav aria-label="Główna">
     <a href="#o-nas">O nas</a><a href="#kola">Koła</a><a href="#poradnik">Poradnik</a><a href="#issc">ISSC</a><a class="btn" href="#dolacz">Dołącz</a>
   </nav>
 </header>
 <main>
-<section id="start" class="petrol hero" data-pose="hero" data-band="petrol">
+<section id="start" class="blue hero" data-pose="hero" data-band="blue">
   <div class="wrap">
     <div class="text">
       <h1><span>Studenckie</span> <span>Towarzystwo</span> <span>Naukowe</span></h1>
@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="text">
       <h2>Znajdź swoje koło</h2>
-      <p>Wybierz koło, a jego nazwa pojawi się na etykiecie szkiełka pod mikroskopem.</p>
+      <p>Wybierz koło, a jego nazwa pojawi się na etykiecie szkiełka pod mikroskopem. Na mapie chromosomów za nim zaświecą się przykładowe geny z tej dziedziny.</p>
       <label for="szukaj">Szukaj koła</label>
       <input id="szukaj" type="search" placeholder="np. kardiologia" autocomplete="off">
       <div id="dziedziny" role="group" aria-label="Dziedzina"></div>
@@ -57,6 +57,18 @@
       <p class="note">Nazwy skrócone na podstawie bazy STN, odczyt z grudnia 2026. Lista może nie być pełna. Opiekunów i kontakty podaje <a href="https://stn.gumed.edu.pl/67192.html">baza kół na stronie uczelni</a>.</p>
     </div>
     <div class="stage" data-stage><p id="preparat" aria-live="polite">Wskaż koło na liście</p></div>
+  </div>
+</section>
+
+<section id="gen" class="blue" data-pose="gene" data-band="blue">
+  <div class="pin">
+    <div class="text say">
+      <h2>Od chromosomu do jednej litery</h2>
+      <p>Pod obiektywem przesuwa się chromosom 11. Na jego końcu leży gen HBB z przepisem na beta-globinę, część hemoglobiny.</p>
+    </div>
+    <div class="gene-stage" data-stage></div>
+    <div class="seq text" id="sekwencja" role="img" aria-label="Początek sekwencji kodującej genu HBB. W siódmym kodonie GAG zmienia się w GTG."></div>
+    <p class="text tell">Wystarczy zamiana A na T w siódmym kodonie, żeby w białku zamiast kwasu glutaminowego pojawiła się walina. Dwie takie kopie genu powodują niedokrwistość sierpowatokrwinkową.</p>
   </div>
 </section>
 
@@ -92,7 +104,7 @@
   </div>
 </section>
 
-<section id="dolacz" class="petrol" data-pose="join" data-band="petrol">
+<section id="dolacz" class="blue" data-pose="join" data-band="blue">
   <div class="wrap">
     <div class="text">
       <h2>Dołącz do STN</h2>
@@ -108,13 +120,14 @@
   </div>
 </section>
 </main>
-<footer class="petrol">
+<footer class="blue">
   <div class="wrap">
     <div><h3>Napisz do nas</h3><p><a href="mailto:stn@gumed.edu.pl">stn@gumed.edu.pl</a><br>Nie mamy stałych dyżurów, spotkanie umów mailem.</p></div>
     <div><h3>Odwiedź nas</h3><p>Centrum Medycyny Nieinwazyjnej<br>ul. Dębinki 7, pokój 1/D/10, Gdańsk</p></div>
     <div><h3>Obserwuj</h3><p><a href="https://www.facebook.com/stngumed/">Facebook</a> <a href="https://www.instagram.com/stngumed/">Instagram</a> <a href="https://pl.linkedin.com/company/stngumed">LinkedIn</a></p></div>
     <div><h3>Na stronie uczelni</h3><p><a href="https://gumed.edu.pl/pl/stn">Zarząd i opiekunowie</a><br><a href="https://stn.gumed.edu.pl/31420.html">Aktualności</a></p></div>
   </div>
+  <p class="wrap source">Mapa wokół mikroskopu to prawdziwy kariotyp człowieka: prążki G chromosomów (NCBI, GRCh38) i liczba genów na każde 5 mln par zasad (Ensembl 110), z pakietu <a href="https://github.com/eweitz/ideogram">Ideogram.js</a>. Wariant genu HBB: <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/15333/">ClinVar</a>. Geny przypisane do dziedzin wybraliśmy jako przykłady.</p>
 </footer>
 <script type="module" src="js/main.js"></script>
 </body>

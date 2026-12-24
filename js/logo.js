@@ -6,4 +6,4 @@ const SHAPES = {
   s: 'M521 510L492 546L484 505C465 478 440 467 418 467C375 467 345 500 345 543C345 590 375 612 420 625C490 643 537 700 537 768C537 835 485 888 415 888C370 888 330 868 306 828L350 800L350 853C365 868 385 874 408 874C460 874 497 835 497 782C497 735 470 680 437 652C405 628 365 625 335 597C318 580 309 563 309 545C309 495 355 455 412 455C455 455 490 480 521 510Z',
   n: 'M716 453L780 453L935 862L935 473L910 453L973 453L947 473L947 886L973 893L911 893L753 485L753 873L780 893L718 893L741 873L741 461Z'
 };
-export const emblemSVG = `<svg viewBox="0 0 1282 1244" aria-hidden="true"><circle cx="641" cy="622" r="580" fill="var(--e-disc,#0a2630)" stroke="var(--e-ring,#66c0cf)" stroke-width="84"/><path fill="var(--e-mark,#fff)" d="${Object.values(SHAPES).join('')}"/></svg>`;
+export const emblemSVG = `<svg viewBox="0 0 1282 1244" aria-hidden="true"><circle cx="641" cy="622" r="580" fill="var(--e-disc,#0f1a3a)" stroke="var(--e-ring,#93a3ff)" stroke-width="84"/><path fill="var(--e-mark,#fff)" d="${Object.values(SHAPES).join('')}"/></svg>`;

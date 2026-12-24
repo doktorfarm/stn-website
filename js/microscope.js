@@ -6,11 +6,11 @@ const FINISH = {
     chassisColor: 0xffffff,
     chassisRoughness: 0.42,
     chassisMetalness: 0.05,
-    baseColor: 0x0d3a47,
-    accentBrassColor: 0x66c0cf,
-    chromeColor: 0xdfeef1,
-    stageColor: 0x0a2630,
-    crestRingColor: 0x66c0cf,
+    baseColor: 0x1c2857,
+    accentBrassColor: 0x93a3ff,
+    chromeColor: 0xe5eaff,
+    stageColor: 0x0f1a3a,
+    crestRingColor: 0x93a3ff,
 };
 const OPTICAL_Z = 0.28;
 function tagModuleRecursive(obj, moduleId) {
@@ -161,14 +161,14 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         anisotropy: 0.7,
     }));
     const knurledDarkMat = trackMat(new THREE.MeshPhysicalMaterial({
-        color: 0x12414f,
+        color: 0x28335a,
         metalness: 0.68,
         roughness: 0.38,
         bumpMap: textures.flutedBump,
         bumpScale: 0.018,
     }));
     const rubberMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x0a2630,
+        color: 0x0f1a3a,
         metalness: 0.02,
         roughness: 0.88,
     }));
@@ -216,7 +216,7 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         clearcoatRoughness: 0.16,
     }));
     const crestNavyMat = trackMat(new THREE.MeshPhysicalMaterial({
-        color: 0x0a2630,
+        color: 0x0f1a3a,
         metalness: 0.28,
         roughness: 0.36,
         clearcoat: 0.65,
@@ -240,7 +240,7 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         roughness: 0.86,
     }));
     const dnaCobaltMat = trackMat(new THREE.MeshPhysicalMaterial({
-        color: 0x08687f,
+        color: 0x2b45e6,
         metalness: 0.25,
         roughness: 0.18,
         clearcoat: 0.85,
@@ -904,7 +904,7 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
     // Vertical Optical Axis & Assembly Alignment Filaments (champagne-brass)
     // =========================================================================
     const axisMat = trackMat(new THREE.LineBasicMaterial({
-        color: 0x66c0cf,
+        color: 0x93a3ff,
         transparent: true,
         opacity: 0,
         depthWrite: false,

@@ -1,10 +1,10 @@
 /* Kolory i krój pisma z aplikacji Eventor. */
 @font-face{font-family:"Mona Sans";src:url(../fonts/mona-sans-latin-ext-wdth-normal.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+1E00-1E9F,U+20A0-20AB,U+2C60-2C7F}
 @font-face{font-family:"Mona Sans";src:url(../fonts/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
-:root{color-scheme:light;--petrol:#08687f;--deep:#065366;--ink:#0a2630;--paper:#ecf4f5;--sky:#92d0db;--mist:#d8eff3;--cyan:#66c0cf}
+:root{color-scheme:light;--cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cpath d='M23 19v8M19 23h8' stroke='white' stroke-opacity='.2'/%3E%3C/svg%3E");--blue:#2b45e6;--deep:#2136bd;--ink:#0f1a3a;--paper:#f6f8fd;--sky:#cdd6ff;--mist:#e5eaff;--soft:#93a3ff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
-body{margin:0;background:var(--petrol);color:var(--ink);font:17px/1.6 "Mona Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--blue);color:var(--ink);font:17px/1.6 "Mona Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
 h1,h2{text-wrap:balance;font-weight:760;line-height:1.02;letter-spacing:-.03em;font-stretch:125%}
 h1{font-size:clamp(33px,5vw,76px)}h1 span{display:block}
@@ -12,7 +12,7 @@ h2{font-size:clamp(31px,3.7vw,54px);font-stretch:116%}
 h3{font-size:clamp(23px,2.1vw,30px);line-height:1.15;font-weight:700;font-stretch:108%;letter-spacing:-.01em}
 p{max-width:34em;text-wrap:pretty}
 a{color:inherit;text-underline-offset:.2em}
-:focus-visible{outline:3px solid var(--focus,#08687f);outline-offset:3px}
+:focus-visible{outline:3px solid var(--focus,#2b45e6);outline-offset:3px}
 .skip{position:fixed;left:16px;top:-80px;z-index:9;background:#fff;color:var(--ink);padding:12px 18px;border-radius:10px}.skip:focus{top:12px}
 
 main{overflow-x:clip}
@@ -21,20 +21,28 @@ main{overflow-x:clip}
 .text,footer .wrap{position:relative;z-index:2}
 .wrap{max-width:1320px;margin:auto;padding-inline:max(5vw,20px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;padding-top:68px;display:grid;place-items:center}
-.petrol{color:#fff;--focus:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cpath d='M23 19v8M19 23h8' stroke='white' stroke-opacity='.2'/%3E%3C/svg%3E"),var(--petrol)}
-.light{background:var(--paper)}.ink{background:var(--ink);color:#fff;--focus:#92d0db}.sky{background:var(--sky);--focus:#0a2630}
+.blue{color:#fff;--focus:#fff;background:var(--cross),var(--blue)}
+.light{background:var(--paper)}.ink{background:var(--ink);color:#fff;--focus:#93a3ff}.sky{background:var(--sky);--focus:#0f1a3a}
+/* Krawędź sekcji jest wygięta jak soczewka i prostuje się przy wjeździe */
+@media (min-width:800px) and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  main>section+section{position:relative;view-timeline:--sek}
+  main>section+section::before{content:"";position:absolute;inset:0;z-index:0;background:var(--own);border-radius:50% 50% 0 0/15vh 15vh 0 0;animation:lens linear both;animation-timeline:--sek;animation-range:entry 25% entry 100%}
+  @keyframes lens{to{border-radius:50% 50% 0 0/0 0 0 0}}
+  #o-nas{--own:var(--paper);background:var(--blue)}#kola{--own:var(--ink);background:var(--paper)}#gen{--own:var(--cross),var(--blue);background:var(--ink)}
+  #poradnik{--own:var(--sky);background:var(--blue)}#issc{--own:var(--paper);background:var(--sky)}#dolacz{--own:var(--cross),var(--blue);background:var(--paper)}
+}}
 .flat{width:min(86%,64vh)}.flat svg{display:block;width:100%}.gl .flat{visibility:hidden}
 
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:14px;background:var(--petrol);color:#fff;font-weight:650;text-decoration:none;transition:background .2s,color .2s}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:14px;background:var(--blue);color:#fff;font-weight:650;text-decoration:none;transition:background .2s,color .2s}
 .btn:hover{background:var(--deep)}
-.petrol .btn{background:#fff;color:var(--deep)}.petrol .btn:hover{background:var(--mist)}
-.petrol .btn.ghost{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.petrol .btn.ghost:hover{background:#fff;color:var(--deep)}
+.blue .btn{background:#fff;color:var(--deep)}.blue .btn:hover{background:var(--mist)}
+.blue .btn.ghost{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.blue .btn.ghost:hover{background:#fff;color:var(--deep)}
 .sky .btn{background:var(--ink)}.sky .btn:hover{background:var(--deep)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px;max-width:none}
 
-header{position:fixed;inset:0 0 auto;z-index:5;height:68px;padding-inline:max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .3s,color .3s;color:#fff;background:rgb(8 104 127/.985)}
+header{position:fixed;inset:0 0 auto;z-index:5;height:68px;padding-inline:max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .3s,color .3s;color:#fff;background:rgb(43 69 230/.985)}
 /* Paski nad płótnem są minimalnie przezroczyste: przy pełnym kryciu Chromium przycina płótno WebGL po przeciwnej stronie. */
-header[data-on=light]{background:rgb(236 244 245/.985);color:var(--ink)}header[data-on=ink]{background:rgb(10 38 48/.985)}header[data-on=sky]{background:rgb(146 208 219/.985);color:var(--ink)}
+header[data-on=light]{background:rgb(246 248 253/.985);color:var(--ink)}header[data-on=ink]{background:rgb(15 26 58/.985)}header[data-on=sky]{background:rgb(205 214 255/.985);color:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:750;font-stretch:112%;text-decoration:none;white-space:nowrap}.brand svg{display:block;width:38px}
 nav{display:flex;align-items:center;gap:clamp(4px,1.6vw,22px)}nav a:not(.btn){min-height:44px;display:grid;place-items:center;padding-inline:6px;text-decoration:none;font-weight:600;font-size:16px}nav a:not(.btn):hover{text-decoration:underline}
 nav .btn{min-height:44px;padding-block:6px;background:#fff;color:var(--deep)}nav .btn:hover{background:var(--mist)}
@@ -50,38 +58,63 @@ h2+p{margin-top:18px}.intro h2+p{margin-top:6px;font-size:19px}
 #dolacz .text{min-height:100vh;align-self:center;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 
 label{display:block;margin:30px 0 8px;font-weight:650}
-input{width:100%;max-width:440px;height:52px;padding:0 18px;border:2px solid var(--cyan);border-radius:14px;background:#10333d;color:#fff;font:inherit}input::placeholder{color:#b6c9ce}
+input{width:100%;max-width:440px;height:52px;padding:0 18px;border:2px solid var(--soft);border-radius:14px;background:#171f3a;color:#fff;font:inherit}input::placeholder{color:#bfc8e0}
 #dziedziny{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
-#dziedziny button{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:#1d404a;color:#fff;font:600 16px/1.2 "Mona Sans",system-ui,sans-serif;cursor:pointer}
+#dziedziny button{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:#28335a;color:#fff;font:600 16px/1.2 "Mona Sans",system-ui,sans-serif;cursor:pointer}
 #dziedziny button:hover{background:var(--deep)}#dziedziny button[aria-pressed=true]{background:var(--sky);color:var(--ink)}
 #lista{columns:2;column-gap:28px}#lista li{break-inside:avoid}
-#lista button{width:100%;min-height:44px;padding:9px 0;border:0;border-bottom:1px solid #29424b;background:none;color:inherit;font:500 16px/1.35 "Mona Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
+#lista button{width:100%;min-height:44px;padding:9px 0;border:0;border-bottom:1px solid #303b60;background:none;color:inherit;font:500 16px/1.35 "Mona Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
 #lista button.hot{color:var(--sky);border-color:var(--sky)}
-.note{margin-top:26px;font-size:15px;color:#b6c9ce}#brak{padding-block:12px}
+.note{margin-top:26px;font-size:15px;color:#bfc8e0}#brak{padding-block:12px}
 #kola .stage{z-index:2}#preparat{align-self:end;margin-bottom:5vh;padding:9px 16px;font-weight:650;text-align:center;pointer-events:none}
 
 dl{margin-top:40px}dl div{display:grid;grid-template-columns:minmax(0,4.1fr) minmax(0,5fr);align-items:center;gap:20px;padding-block:8px}
-dd{font-size:clamp(58px,7.4vw,112px);line-height:1;font-weight:800;font-stretch:75%;letter-spacing:-.03em;color:var(--petrol)}dt{line-height:1.35}
+dd{font-size:clamp(58px,7.4vw,112px);line-height:1;font-weight:800;font-stretch:75%;letter-spacing:-.03em;color:var(--blue)}dt{line-height:1.35}
 #issc h3{margin-top:72px}
 .rows{margin-top:18px}.rows li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:4px 20px;padding-block:14px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
 #dolacz .rows{width:100%;margin:30px 0 26px}#dolacz .rows b{font-size:21px;line-height:1.25}
 
 footer .wrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding-block:44px 56px}
-footer.petrol{background:rgb(6 83 102/.985);position:relative;z-index:2}footer h3{font-size:18px;margin-bottom:8px}footer p{font-size:16px}footer a{display:inline-block;padding-block:6px;margin-right:10px}
+footer.blue{background:rgb(33 54 189/.985);position:relative;z-index:2}footer h3{font-size:18px;margin-bottom:8px}footer p{font-size:16px}footer a{display:inline-block;padding-block:6px;margin-right:10px}
+
+/* Zbliżenie: chromosom 11, gen HBB, jedna litera */
+#gen{height:340vh;--l:calc(max(0px,(100vw - 1320px)/2) + max(5vw,20px))}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.say{position:absolute;left:var(--l);top:calc(68px + 5vh);width:min(36%,540px)}.say p{margin-top:16px;font-size:19px}
+.gene-stage{position:absolute;left:50%;width:46%;top:76px;height:58%}
+.seq{position:absolute;inset:auto 0 17vh;height:112px}
+.strip{position:absolute;left:73%;display:flex;--w:clamp(104px,10.5vw,150px);transform:translateX(calc(var(--w)*(-6.5 - 14*(1 - var(--p,1)))))}
+.codon{flex:none;width:var(--w);text-align:center;color:#cdd6ff}
+.codon b{display:block;font-size:clamp(38px,4.2vw,60px);line-height:1.15;font-weight:760;font-stretch:80%;letter-spacing:.02em}.codon small{display:block;font-size:16px}
+.mut{color:#fff;border-radius:18px;background:var(--ink)}.mut small{display:grid;padding-bottom:10px}.mut small span,.mut i span{grid-area:1/1}
+.mut i{display:inline-grid;font-style:normal;color:var(--soft);overflow:clip;vertical-align:top}
+.mut span{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}.mut span:nth-child(2){transform:translateY(100%);opacity:0}
+.mutated .mut span:nth-child(1){transform:translateY(-100%);opacity:0}.mutated .mut span:nth-child(2){transform:none;opacity:1}
+.tell{position:absolute;left:var(--l);bottom:5vh;max-width:46em}
+.source{display:block!important;padding-block:0 40px!important;font-size:15px!important;color:#cdd6ff}footer .source a{display:inline;margin:0}
+
+/* Lista kół po zmianie dziedziny: ruszają się tylko nazwy, reszta strony żyje dalej */
+:root{view-transition-name:none}::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 
 /* Animacje sterowane przewijaniem w samym CSS, tam gdzie przeglądarka je obsługuje */
 @media (prefers-reduced-motion:no-preference){
   [data-step] h3,[data-step] p:not(.cta){transition:color .35s}
-  .gl .light [data-step]:not(.on){color:#4b626b}
+  .gl .light [data-step]:not(.on){color:#55607c}
   @supports (animation-timeline:view()){
     h1 span{animation:part linear both;animation-timeline:scroll(root);animation-range:0 90vh}
     h1 span:nth-child(1){--d:-22vw}h1 span:nth-child(2){--d:9vw}h1 span:nth-child(3){--d:-40vw}
+    h2 .w{display:inline-block;transform-origin:0 100%;animation:word linear both;animation-timeline:view();animation-range:entry calc(var(--i)*9%) entry calc(75% + var(--i)*9%)}
+    .say h2 .w{animation-timeline:--gen;animation-range:entry calc(45% + var(--i)*8%) entry calc(65% + var(--i)*8%)}#gen{view-timeline-name:--gen}
+    @keyframes word{from{transform:translateY(.7em) scaleX(.6);font-stretch:75%;opacity:0}to{font-stretch:116%}}
+    .rows li{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+    @keyframes slide{from{transform:translateX(56px)}}
     dd{animation:widen linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
     @keyframes part{20%{transform:none}to{transform:translateX(var(--d))}}
     @keyframes widen{from{font-stretch:75%}to{font-stretch:112%}}
   }
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#gen{height:auto}html{scroll-behavior:auto}*{transition:none!important}}
 
 @media (max-width:1100px){#lista{columns:1}}
 @media (max-width:799px){
@@ -100,6 +133,8 @@ footer.petrol{background:rgb(6 83 102/.985);position:relative;z-index:2}footer h
   #kola .text,#issc .text,#dolacz .text{padding-block:28px 64px;min-height:0}
   #kola .stage{padding-bottom:34px}#kola #preparat{margin:0 0 -30px;font-size:14px;padding:4px 10px;z-index:4}
   #dolacz .stage{position:relative}
+  #gen{height:300vh}.gene-stage{left:0;width:100%;top:0;height:42svh;padding-top:60px}.say{top:45svh;width:auto;right:20px}.say p{font-size:17px;margin-top:10px}
+  .seq{inset:auto 0 auto;top:calc(45svh + 200px);height:96px}.strip{left:50%}.tell{right:20px;bottom:24px;font-size:15px}
   nav a:not(.btn){display:none}
   footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .rows li{grid-template-columns:minmax(0,1fr)}

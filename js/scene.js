@@ -4,6 +4,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildStnMicroscopeAssembly } from './microscope.js';
 import { createTextures } from './textures.js';
+import { buildGenome } from './genome.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t * t * (3 - 2 * t);
@@ -25,24 +26,33 @@ const SECTIONS = {
     key([2.9, 1.5, 3.3], [0, .55, .2], -.2, .85, 'illuminator-base'),
     key([2.4, 3.6, 3.3], [0, 2.8, .3], .2, 1, 'ocular-head')],
   slide: [key([.5, 2.75, 3.1], [0, 1.3, 1.22], 0, 1, 'specimen-slide'), key([-.35, 2.6, 3.0], [0, 1.3, 1.22], 0, 1, 'specimen-slide')],
+  gene: [key([.9, 1.9, 5.2], [0, 1.36, .1], -.35, .1), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0)],
   guide: [key([5.2, 2.6, 4.6], [0, 1.62, .28], .6, 1), key([4.8, 2.4, 4.3], [0, 1.58, .25], TAU * .42, .75), key([4.2, 2.2, 4.1], [0, 1.5, .2], TAU * .72, .5), key([3.6, 1.95, 3.8], [0, 1.4, .1], TAU - .22, .12)],
   issc: [key([-3.3, 2.9, 4.4], [0, 1.52, .2], TAU - .1, .4), key([-4, 2.5, 4.1], [0, 1.52, .2], TAU + .5, .62)],
   join: [key([-2.95, 2.1, 4.2], [0, 1.4, .1], TAU - .5, .3), K.finale]
 };
-// Obudowa jest biała na ciemnym tle i petrolowa na jasnym.
-const BODY = { hero: '#ffffff', parts: '#0b7088', slide: '#ffffff', guide: '#08687f', issc: '#0b7088', join: '#ffffff' };
+// Obudowa jest biała na ciemnym tle i kobaltowa na jasnym.
+const BODY = { hero: '#ffffff', parts: '#2b45e6', slide: '#ffffff', gene: '#ffffff', guide: '#2b45e6', issc: '#2b45e6', join: '#ffffff' };
 for (const k in BODY) BODY[k] = new THREE.Color(BODY[k]);
+// Układ genomu w sekcji i jego kolory: jasne prążki, ciemne prążki, centromer, słupki gęstości genów, podpisy, geny.
+const COBALT = ['#4d64ee', '#dfe5ff', '#93a3ff', '#93a3ff', '#ffffff', '#ffffff'], LIGHT = ['#dfe5fb', '#7d8fff', '#93a3ff', '#b3c0ff', '#48546f', '#2136bd'];
+const GENOME = {
+  hero: ['ring', COBALT], parts: ['helix', LIGHT], slide: ['karyo', ['#1c2857', '#7d8fff', '#48546f', '#303b60', '#93a3ff', '#ffffff']],
+  gene: ['zoom', COBALT], guide: ['orbit', ['#b3c0ff', '#2b45e6', '#93a3ff', '#93a3ff', '#28335a', '#2136bd']], issc: ['globe', LIGHT], join: ['ring', COBALT]
+};
+const PARTS = ['lo', 'hi', 'cen', 'bar', 'text', 'pin'];
+for (const k in GENOME) GENOME[k][1] = GENOME[k][1].map(c => new THREE.Color(c));
 const N = 8, M = N + 4; // wartości klatki, a po nich miejsce na ekranie: x, y, skala, dolna krawędź
 
 function studio(renderer) { // softboxy ze źródła, rozjaśnione i ochłodzone pod kolory Eventora
-  const s = new THREE.Scene(); s.background = new THREE.Color('#5d8792');
+  const s = new THREE.Scene(); s.background = new THREE.Color('#6f7fb8');
   const add = (w, h, pos, color, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(i), side: THREE.DoubleSide }));
     m.position.set(...pos); m.lookAt(0, 1.4, 0); s.add(m);
   };
-  add(14, 2.4, [0, 9.5, 1.5], '#ffffff', 7.5); add(6.5, 5.2, [8.5, 4.6, 6.2], '#f5fafa', 4.4);
-  add(5.5, 6.8, [-9, 4.2, -5.5], '#b4dfe6', 3.6); add(10, 1.6, [0, .4, 9.5], '#d8eff3', 1.6);
-  add(8, 8, [-7.2, 3.2, 5.2], '#0a2630', 1); add(8, 8, [7.6, 2.8, -5.8], '#0a2630', 1);
+  add(14, 2.4, [0, 9.5, 1.5], '#ffffff', 7.5); add(6.5, 5.2, [8.5, 4.6, 6.2], '#f6f8fd', 4.4);
+  add(5.5, 6.8, [-9, 4.2, -5.5], '#b3c0ff', 3.6); add(10, 1.6, [0, .4, 9.5], '#cdd6ff', 1.6);
+  add(8, 8, [-7.2, 3.2, 5.2], '#0f1a3a', 1); add(8, 8, [7.6, 2.8, -5.8], '#0f1a3a', 1);
   const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .035).texture; g.dispose();
   return t;
 }
@@ -59,13 +69,15 @@ export function startScene({ canvas, reduced }) {
   const sun = new THREE.DirectionalLight('#ffffff', 2.4); sun.position.set(4.5, 6.4, 4.2); sun.castShadow = !software;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .014;
   Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 4, bottom: -2.6, near: .8, far: 16 });
-  const rim = new THREE.DirectionalLight('#d8eff3', 1.8); rim.position.set(-4.8, 4.4, -3.6);
+  const rim = new THREE.DirectionalLight('#cdd6ff', 1.8); rim.position.set(-4.8, 4.4, -3.6);
   scene.add(sun, rim);
 
   const tex = createTextures(Math.min(renderer.capabilities.getMaxAnisotropy(), 8));
   // true: szkło bez osobnego przebiegu refrakcji, bo płótno jest przezroczyste
   const scope = buildStnMicroscopeAssembly(tex, true);
   scene.add(scope.root);
+  const genome = buildGenome(), tone = Object.fromEntries(PARTS.map(n => [n, new THREE.Color()])), axis = new THREE.Vector3();
+  scene.add(genome.group); let pan = 0;
 
   const sections = [...document.querySelectorAll('[data-pose]')].map(el => ({
     el, name: el.dataset.pose, stage: el.querySelector('[data-stage]'), steps: [...el.querySelectorAll('[data-step]')]
@@ -133,6 +145,10 @@ export function startScene({ canvas, reduced }) {
     mouse.sx += (mouse.x - mouse.sx) * k; mouse.sy += (mouse.y - mouse.sy) * k;
     if (Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 1e-3) moving = true;
 
+    const gene = sections.find(x => x.name === 'gene'), box = gene.el.getBoundingClientRect();
+    const goal = reduced ? 1 : clamp(-box.top / (box.height - H) / .42);
+    pan += (goal - pan) * k; if (Math.abs(goal - pan) > 1e-3) moving = true;
+
     const c = cur, i = ease(intro), small = W < 800, fit = (small ? 1.14 : 1) / c[N + 2];
     scope.setExploded(clamp(c[7] + i)); // na wejściu mikroskop składa się z części
     scope.root.rotation.y = c[6] - i * 1.6;
@@ -143,12 +159,19 @@ export function startScene({ canvas, reduced }) {
     cam.position.set(c[0] + mouse.sx * .16, c[1] - mouse.sy * .1, c[2]).sub(at).multiplyScalar(fit).add(at);
     cam.lookAt(at);
     cam.setViewOffset(W, H, W / 2 - c[N], H / 2 - c[N + 1], W, H);
+    // Genom stoi w płaszczyźnie kadru, na wysokości modelu. Jednostka to połowa pola sceny.
+    const unit = .325 * Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]);
+    genome.group.position.copy(at); genome.group.quaternion.copy(cam.quaternion); genome.group.scale.setScalar(unit);
+    axis.set(0, 1.12, .28).sub(at).applyQuaternion(cam.quaternion.clone().invert());
+    const [A, ca] = GENOME[T.prev], [Z, cz] = GENOME[T.name];
+    PARTS.forEach((n, j) => tone[n].copy(ca[j]).lerp(cz[j], T.t));
+    if (genome.update({ [A]: A === Z ? 1 : 1 - T.t, [Z]: A === Z ? 1 : T.t }, dt, { spin: c[6], radius: .8, pan: ease(pan), level: axis.y / unit, intro: i }, tone, reduced)) moving = true;
+    dirty = moving;
     // Na telefonie model nie wychodzi poza swoje pole, żeby nie zasłaniał tekstu
     const low = small ? clamp(c[N + 3], 0, H) : H;
     renderer.setScissorTest(false); renderer.clear();
     renderer.setScissor(0, H - low, W, low); renderer.setScissorTest(small);
     renderer.render(scene, cam);
-    dirty = moving;
   }
 
   const wake = () => { dirty = true; };
@@ -160,5 +183,5 @@ export function startScene({ canvas, reduced }) {
   }, { passive: true });
 
   resize(); requestAnimationFrame(frame);
-  return { label(text) { tex.writeLabel(text); dirty = true; } };
+  return { field(n) { genome.highlight(n); dirty = true; }, label(text) { tex.writeLabel(text); dirty = true; } };
 }

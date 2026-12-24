@@ -82,9 +82,9 @@ function createFlutedBumpMap(maxAnisotropy) {
 function createBrassPlaqueTexture(maxAnisotropy) {
     const [canvas, ctx] = makeCanvas(512, 160);
     const grad = ctx.createLinearGradient(0, 0, 512, 160);
-    grad.addColorStop(0, '#66c0cf');
-    grad.addColorStop(0.5, '#d8eff3');
-    grad.addColorStop(1, '#66c0cf');
+    grad.addColorStop(0, '#93a3ff');
+    grad.addColorStop(0.5, '#e5eaff');
+    grad.addColorStop(1, '#93a3ff');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 160);
     // Subtle horizontal brushed brass grain
@@ -97,13 +97,13 @@ function createBrassPlaqueTexture(maxAnisotropy) {
     ctx.lineWidth = 3;
     ctx.strokeRect(12, 12, 488, 136);
     // Engraved crisp dark-brown academic typography
-    ctx.fillStyle = '#0a2630';
+    ctx.fillStyle = '#0f1a3a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '700 36px "Mona Sans", sans-serif';
     ctx.fillText('STN  ·  GUMed', 256, 62);
     ctx.font = '600 17px "Mona Sans", sans-serif';
-    ctx.fillStyle = '#0a2630';
+    ctx.fillStyle = '#0f1a3a';
     ctx.fillText('PONAD 50 LAT HISTORII  ·  GDAŃSK', 256, 112);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -186,14 +186,14 @@ function createVernierScaleTexture(maxAnisotropy) {
 function createFocusDialScaleTexture(maxAnisotropy) {
     const [canvas, ctx] = makeCanvas(1024, 128);
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#66c0cf');
-    grad.addColorStop(0.5, '#d8eff3');
-    grad.addColorStop(1, '#45a9ba');
+    grad.addColorStop(0, '#93a3ff');
+    grad.addColorStop(0.5, '#e5eaff');
+    grad.addColorStop(1, '#7d8fff');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 128);
     // Fine micrometer ticks (50 divisions, 2 µm per division)
-    ctx.strokeStyle = '#0a2630';
-    ctx.fillStyle = '#0a2630';
+    ctx.strokeStyle = '#0f1a3a';
+    ctx.fillStyle = '#0f1a3a';
     ctx.font = '600 22px "Mona Sans", sans-serif';
     ctx.textAlign = 'center';
     for (let i = 0; i < 50; i++) {
@@ -209,7 +209,7 @@ function createFocusDialScaleTexture(maxAnisotropy) {
         }
     }
     ctx.font = '600 16px "Mona Sans", sans-serif';
-    ctx.fillStyle = '#0a2630';
+    ctx.fillStyle = '#0f1a3a';
     ctx.fillText('1 DIV = 2 µm  ·  STN FINE FOCUS', 512, 112);
     return configureTexture(new THREE.CanvasTexture(canvas), true, maxAnisotropy, 1, 1);
 }
@@ -251,13 +251,13 @@ function createSlideLabel(maxAnisotropy) {
     const write = (text) => {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 768, 520);
-        ctx.fillStyle = '#08687f';
+        ctx.fillStyle = '#2b45e6';
         ctx.fillRect(0, 0, 768, 104);
         ctx.fillStyle = '#ffffff';
         ctx.textBaseline = 'middle';
         ctx.font = '700 50px "Mona Sans", sans-serif';
         ctx.fillText('STN GUMed', 40, 55);
-        ctx.fillStyle = '#0a2630';
+        ctx.fillStyle = '#0f1a3a';
         let size = 92, lines;
         do {
             size -= 6;
