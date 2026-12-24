@@ -33,6 +33,7 @@ main{overflow-x:clip}
 }}
 .flat{width:min(86%,64vh)}.flat svg{display:block;width:100%}.gl .flat{visibility:hidden}
 
+[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:14px;background:var(--blue);color:#fff;font-weight:650;text-decoration:none;transition:background .2s,color .2s}
 .btn:hover{background:var(--deep)}
 .blue .btn{background:#fff;color:var(--deep)}.blue .btn:hover{background:var(--mist)}
