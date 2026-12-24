@@ -2,6 +2,9 @@ import { FIELDS, CLUBS } from './clubs.js';
 import { emblemSVG } from './logo.js';
 import { startScene } from './scene.js';
 import { HBB } from './genomeData.js';
+import { linkEventor } from './eventor.js';
+
+linkEventor();
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 $$('[data-emblem]').forEach(e => { e.innerHTML = emblemSVG; });
