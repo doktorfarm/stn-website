@@ -18,6 +18,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # Przeglądarka pamięta pliki przez 10 minut. Numer wersji w adresach nie pozwala jej
+      # połączyć nowej strony ze starym skryptem, co zatrzymywało mikroskop i listę kół.
+      - name: Dopisz numer wersji do adresów plików
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#(href=\"css/site\.css|src=\"js/main\.js)\"#\1?v=$v\"#" index.html
+          sed -i -E "s#(from '\./[A-Za-z]+\.js)'#\1?v=$v'#" js/*.js
+          grep -q "main.js?v=$v" index.html && grep -q "scene.js?v=$v" js/main.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
