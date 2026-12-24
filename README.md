@@ -1,0 +1,11 @@
+# Strona STN GUMed
+
+Statyczna strona bez kroku budowania. Podgląd lokalny: `python3 -m http.server` w tym folderze.
+
+- `index.html`, `css/site.css`: treść i wygląd (kolory oraz krój Mona Sans z aplikacji Eventor)
+- `js/clubs.js`: lista kół i podział na dziedziny
+- `js/microscope.js`, `js/textures.js`, `js/logoShapes.js`: mikroskop z paczki stn-calibre-3d w kolorach Eventora (`FINISH`)
+- `js/scene.js`: ruch kamery, rozsunięcie i obrót w kolejnych sekcjach (`SECTIONS`)
+- `js/logo.js`: płaskie godło STN w nawigacji
+- `vendor/`: three.js 0.188.0 (licencja MIT)
+- `stn-gumed-podglad.html`: cała strona w jednym pliku, złożona z powyższych

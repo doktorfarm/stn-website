@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>STN GUMed</title>
+<meta name="claude:search" content="Website of a student scientific society at a medical university, in Polish. A 3D microscope comes apart, rotates and is put back together as you scroll. Browse and search science clubs, read about the research guide and conference, and find how to join. Petrol and pale cyan colours.">
+<meta name="description" content="Studenckie Towarzystwo Naukowe Gdańskiego Uniwersytetu Medycznego: koła naukowe, konferencja ISSC, poradnik i zapisy.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08687f">
+<link rel="preload" href="fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#o-nas">Przejdź do treści</a>
+<canvas id="scena" aria-hidden="true"></canvas>
+<header data-on="petrol">
+  <a class="brand" href="#start"><span data-emblem></span>STN GUMed</a>
+  <nav aria-label="Główna">
+    <a href="#o-nas">O nas</a><a href="#kola">Koła</a><a href="#poradnik">Poradnik</a><a href="#issc">ISSC</a><a class="btn" href="#dolacz">Dołącz</a>
+  </nav>
+</header>
+<main>
+<section id="start" class="petrol hero" data-pose="hero" data-band="petrol">
+  <div class="wrap">
+    <div class="text">
+      <h1><span>Studenckie</span> <span>Towarzystwo</span> <span>Naukowe</span></h1>
+      <p class="lead">Jesteśmy organizacją studencką Gdańskiego Uniwersytetu Medycznego z ponad pięćdziesięcioletnią historią. Wspieramy koła naukowe i studentów, którzy prowadzą badania samodzielnie.</p>
+      <p class="cta"><a class="btn" href="#dolacz">Dołącz do STN</a><a class="btn ghost" href="#kola">Znajdź koło</a></p>
+    </div>
+    <div class="stage" data-stage><span class="flat" data-emblem></span></div>
+  </div>
+</section>
+
+<section id="o-nas" class="light" data-pose="parts" data-band="light">
+  <div class="wrap">
+    <div class="text">
+      <div class="intro" data-step><h2>Rozłóż nas na części</h2><p>Mikroskop działa dopiero wtedy, gdy wszystkie części są na miejscu. Tak samo jest z towarzystwem.</p></div>
+      <article data-step><h3>Obiektywy: koła naukowe</h3><p>Łączymy Studenckie Koła Naukowe i dbamy o ich współpracę. Przedstawiciele kół spotykają się na Radzie SKN, a nowych członków szukają na Targach SKN.</p></article>
+      <article data-step><h3>Statyw: reprezentacja</h3><p>Reprezentujemy studentów prowadzących badania przed władzami uczelni. Nad towarzystwem czuwają kurator i opiekun z grona profesorów GUMed.</p></article>
+      <article data-step><h3>Podstawa: projekty</h3><p>Możemy dofinansować projekt studencki. Organizatorom konferencji pomagamy od strony technicznej i formalnej.</p></article>
+      <article data-step><h3>Okulary: ludzie</h3><p>Nie musisz należeć do koła. Do STN dołączają też niezależni studenci badacze, którzy chcą się uczyć albo dzielić doświadczeniem.</p></article>
+    </div>
+    <div class="stage" data-stage></div>
+  </div>
+</section>
+
+<section id="kola" class="ink" data-pose="slide" data-band="ink">
+  <div class="wrap">
+    <div class="text">
+      <h2>Znajdź swoje koło</h2>
+      <p>Wybierz koło, a jego nazwa pojawi się na etykiecie szkiełka pod mikroskopem.</p>
+      <label for="szukaj">Szukaj koła</label>
+      <input id="szukaj" type="search" placeholder="np. kardiologia" autocomplete="off">
+      <div id="dziedziny" role="group" aria-label="Dziedzina"></div>
+      <ul id="lista"></ul>
+      <p id="brak" hidden>Nie ma koła o takiej nazwie. Skróć wyszukiwanie albo wybierz „Wszystkie”.</p>
+      <p class="note">Nazwy skrócone na podstawie bazy STN, odczyt z grudnia 2026. Lista może nie być pełna. Opiekunów i kontakty podaje <a href="https://stn.gumed.edu.pl/67192.html">baza kół na stronie uczelni</a>.</p>
+    </div>
+    <div class="stage" data-stage><p id="preparat" aria-live="polite">Wskaż koło na liście</p></div>
+  </div>
+</section>
+
+<section id="poradnik" class="sky" data-pose="guide" data-band="sky">
+  <div class="wrap">
+    <div class="text">
+      <div class="intro" data-step><h2>Od pomysłu do publikacji</h2><p>Studenci i młodzi absolwenci GUMed napisali bezpłatny poradnik prowadzenia badań. Tych samych umiejętności uczą nasze warsztaty How to Science.</p></div>
+      <article data-step><h3>Pomysł</h3><p>Stawiasz pytanie badawcze i sprawdzasz, co już wiadomo. Zaczynasz od przeglądu literatury.</p></article>
+      <article data-step><h3>Badanie</h3><p>Starasz się o zgodę komisji bioetycznej, zbierasz dane i dobierasz metody statystyczne.</p></article>
+      <article data-step><h3>Publikacja</h3><p>Piszesz artykuł lub opis przypadku i przedstawiasz wyniki na konferencji.</p>
+        <p class="cta"><a class="btn" href="https://stn.gumed.edu.pl/attachment/attachment/35158/Pomysl_Badanie_Publikacja_Poradnik_naukowy_dla_studentow_kierunkow_medycznych.pdf">Pobierz poradnik</a><span>PDF, 13,1 MB, licencja CC BY-NC-SA 3.0</span></p></article>
+    </div>
+    <div class="stage" data-stage></div>
+  </div>
+</section>
+
+<section id="issc" class="light" data-pose="issc" data-band="light">
+  <div class="wrap">
+    <div class="text">
+      <h2>ISSC, trzy dni studenckiej nauki</h2>
+      <p>Co roku organizujemy International Student Scientific Conference. 31. edycja odbyła się od 26 do 28 marca 2026 w Uniwersyteckim Centrum Klinicznym pod hasłem „Horizons of Healthcare”.</p>
+      <dl><div><dd>113</dd><dt>prezentacji: prace oryginalne i opisy przypadków</dt></div><div><dd>17+</dd><dt>warsztatów przygotowanych z kołami naukowymi</dt></div><div><dd>4</dd><dt>wykłady zaproszonych gości</dt></div></dl>
+      <p class="cta"><a class="btn" href="https://stn.gumed.edu.pl/87242.html">Zobacz relację z 31. ISSC</a></p>
+      <h3>W roku akademickim organizujemy też</h3>
+      <ul class="rows">
+        <li><b>Studenckie Sesje Naukowe</b><span>wystąpienia studentów GUMed</span></li>
+        <li><b>How to Science</b><span>warsztaty z metodologii, statystyki i pisania</span></li>
+        <li><b>Targi SKN</b><span>koła przedstawiają się nowym członkom</span></li>
+        <li><b>Rada SKN</b><span>spotkania przedstawicieli kół</span></li>
+      </ul>
+    </div>
+    <div class="stage" data-stage></div>
+  </div>
+</section>
+
+<section id="dolacz" class="petrol" data-pose="join" data-band="petrol">
+  <div class="wrap">
+    <div class="text">
+      <h2>Dołącz do STN</h2>
+      <ul class="rows">
+        <li><b>Studiujesz</b><span>na studiach licencjackich lub magisterskich na GUMed albo na Międzyuczelnianym Wydziale Biotechnologii UG i GUMed</span></li>
+        <li><b>Przyjdziesz</b><span>na Walne Zebranie przynajmniej raz w roku</span></li>
+        <li><b>Chcesz</b><span>rozwijać warsztat badawczy lub dzielić się doświadczeniem</span></li>
+      </ul>
+      <p>Jeśli to o Tobie, przeczytaj statut i wypełnij formularz.</p>
+      <p class="cta"><a class="btn" href="https://forms.gle/zbpeDRA5ebxD6TQ1A">Wypełnij formularz</a><a class="btn ghost" href="https://stn.gumed.edu.pl/attachment/attachment/109534/Statut_STN_GUMed_z_dnia_27_11_2024_pdf.pdf">Przeczytaj statut</a></p>
+    </div>
+    <div class="stage" data-stage><span class="flat" data-emblem></span></div>
+  </div>
+</section>
+</main>
+<footer class="petrol">
+  <div class="wrap">
+    <div><h3>Napisz do nas</h3><p><a href="mailto:stn@gumed.edu.pl">stn@gumed.edu.pl</a><br>Nie mamy stałych dyżurów, spotkanie umów mailem.</p></div>
+    <div><h3>Odwiedź nas</h3><p>Centrum Medycyny Nieinwazyjnej<br>ul. Dębinki 7, pokój 1/D/10, Gdańsk</p></div>
+    <div><h3>Obserwuj</h3><p><a href="https://www.facebook.com/stngumed/">Facebook</a> <a href="https://www.instagram.com/stngumed/">Instagram</a> <a href="https://pl.linkedin.com/company/stngumed">LinkedIn</a></p></div>
+    <div><h3>Na stronie uczelni</h3><p><a href="https://gumed.edu.pl/pl/stn">Zarząd i opiekunowie</a><br><a href="https://stn.gumed.edu.pl/31420.html">Aktualności</a></p></div>
+  </div>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
