@@ -1,6 +1,6 @@
-// Scena: jeden mikroskop na całą stronę. Przewijanie rozkłada go na siedem modułów, obraca
-// i składa z powrotem, a przewijanie w górę cofa każdy ruch. Początek i koniec oraz tempo ruchu
-// pochodzą z choreografii stn-calibre-3d (MicroscopeScrollEngine.ts), środek jest dopasowany do sekcji.
+// Scena: jeden mikroskop na całą stronę. Zasada: w danej chwili rusza się jedna rzecz.
+// Przy kolejnych akapitach wysuwa się jedna część, a kamera prawie stoi. Mapa genomu jest tylko tam,
+// gdzie o niej mowa, i między sekcjami gaśnie, zanim pojawi się następna.
 import * as THREE from '../vendor/three.module.js';
 import { buildStnMicroscopeAssembly } from './microscope.js';
 import { createTextures } from './textures.js';
@@ -9,36 +9,31 @@ import { buildGenome } from './genome.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
-const TAU = Math.PI * 2;
 
-// Klatka: pozycja kamery, punkt patrzenia, obrót modelu, rozsunięcie 0–1, wyróżniony moduł.
+// Klatka: pozycja kamery, punkt patrzenia, obrót modelu, rozsunięcie 0–1, wysunięta część.
 const key = (pos, at, yaw, explode, focus) => ({ v: [...pos, ...at, yaw, explode], focus });
 const K = {
-  hero: key([3.25, 1.98, 3.85], [0, 1.38, .08], -.22, 0),               // plik, 0%
-  finale: key([-2.95, 1.88, 3.95], [0, 1.36, .06], .28 + TAU, 0)        // plik, 100%
+  hero: key([3.25, 1.98, 3.85], [0, 1.38, .08], -.22, 0),
+  finale: key([-2.95, 1.88, 3.95], [0, 1.36, .06], .28, 0)
 };
+const PARTS_CAM = [[4.7, 2.3, 4.5], [0, 1.4, .1]], GUIDE_CAM = [[4.5, 2.3, 4.5], [0, 1.45, .15]];
 const SECTIONS = {
-  hero: [K.hero, key([3.05, 2.2, 3.7], [0, 1.55, .12], -.1, .22)],
-  parts: [key([5.3, 2.5, 4.6], [0, 1.62, .28], -.34, 1), // „open” z pliku, dalej od kamery, żeby zmieścił się pod nawigacją
-   
-    key([2.3, 2.3, 3.3], [0, 1.95, .5], .14, .9, 'nosepiece'),
-    key([3.6, 1.7, .9], [0, 1.4, -.5], -.58, .7, 'chassis-arm'),
-    key([2.9, 1.5, 3.3], [0, .55, .2], -.2, .85, 'illuminator-base'),
-    key([2.4, 3.6, 3.3], [0, 2.8, .3], .2, 1, 'ocular-head')],
-  slide: [key([.5, 2.75, 3.1], [0, 1.3, 1.22], 0, 1, 'specimen-slide'), key([-.35, 2.6, 3.0], [0, 1.3, 1.22], 0, 1, 'specimen-slide')],
-  gene: [key([.9, 1.9, 5.2], [0, 1.36, .1], -.35, .1), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0)],
-  guide: [key([5.2, 2.6, 4.6], [0, 1.62, .28], .6, 1), key([4.8, 2.4, 4.3], [0, 1.58, .25], TAU * .42, .75), key([4.2, 2.2, 4.1], [0, 1.5, .2], TAU * .72, .5), key([3.6, 1.95, 3.8], [0, 1.4, .1], TAU - .22, .12)],
-  issc: [key([-3.3, 2.9, 4.4], [0, 1.52, .2], TAU - .1, .4), key([-4, 2.5, 4.1], [0, 1.52, .2], TAU + .5, .62)],
-  join: [key([-2.95, 2.1, 4.2], [0, 1.4, .1], TAU - .5, .3), K.finale]
+  hero: [K.hero, K.hero],
+  parts: [key(...PARTS_CAM, -.3, .55), ...['nosepiece', 'chassis-arm', 'illuminator-base', 'ocular-head'].map(id => key(...PARTS_CAM, -.3, 0, id))],
+  slide: [key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide'), key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide')],
+  gene: [key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0)],
+  // Od rozłożonego do złożonego: badanie nabiera kształtu
+  guide: [key(...GUIDE_CAM, .1, .75), key(...GUIDE_CAM, .1, .55), key(...GUIDE_CAM, .1, .35), key(...GUIDE_CAM, .1, 0)],
+  issc: [key([-3.6, 2.1, 4.3], [0, 1.4, .1], .1, 0), key([-3.6, 2.1, 4.3], [0, 1.4, .1], .4, 0)],
+  join: [K.finale, K.finale]
 };
 // Obudowa jest biała na ciemnym tle i kobaltowa na jasnym.
 const BODY = { hero: '#ffffff', parts: '#2b45e6', slide: '#ffffff', gene: '#ffffff', guide: '#2b45e6', issc: '#2b45e6', join: '#ffffff' };
 for (const k in BODY) BODY[k] = new THREE.Color(BODY[k]);
 // Układ genomu w sekcji i jego kolory: jasne prążki, ciemne prążki, centromer, słupki gęstości genów, podpisy, geny.
-const COBALT = ['#4d64ee', '#dfe5ff', '#93a3ff', '#93a3ff', '#ffffff', '#ffffff'], LIGHT = ['#dfe5fb', '#7d8fff', '#93a3ff', '#b3c0ff', '#48546f', '#2136bd'];
-const GENOME = {
-  hero: ['ring', COBALT], parts: ['helix', LIGHT], slide: ['karyo', ['#1c2857', '#7d8fff', '#48546f', '#303b60', '#93a3ff', '#ffffff']],
-  gene: ['zoom', COBALT], guide: ['orbit', ['#b3c0ff', '#2b45e6', '#93a3ff', '#93a3ff', '#28335a', '#2136bd']], issc: ['globe', LIGHT], join: ['ring', COBALT]
+const COBALT = ['#4d64ee', '#dfe5ff', '#93a3ff', '#93a3ff', '#ffffff', '#ffffff'];
+const GENOME = { // sekcje bez wpisu pokazują sam mikroskop
+  hero: ['ring', COBALT], slide: ['karyo', ['#1c2857', '#7d8fff', '#48546f', '#303b60', '#93a3ff', '#ffffff']], gene: ['zoom', COBALT], join: ['ring', COBALT]
 };
 const PARTS = ['lo', 'hi', 'cen', 'bar', 'text', 'pin'];
 for (const k in GENOME) GENOME[k][1] = GENOME[k][1].map(c => new THREE.Color(c));
@@ -106,8 +101,9 @@ export function startScene({ canvas, reduced }) {
     s = Math.min(s, keys.length - 1);
     const i = Math.min(Math.floor(s), keys.length - 2), t = s - i, A = keys[i], B = keys[i + 1];
     const v = A.v.map((x, n) => mix(x, B.v[n], t)), focus = {};
-    if (A.focus) focus[A.focus] = 1 - t;
-    if (B.focus) focus[B.focus] = (focus[B.focus] || 0) + t;
+    // Poprzednia część najpierw wraca na miejsce, dopiero potem wysuwa się następna
+    if (A.focus === B.focus) { if (A.focus) focus[A.focus] = 1; }
+    else { if (A.focus) focus[A.focus] = ease(clamp(1 - 2 * t)); if (B.focus) focus[B.focus] = ease(clamp(2 * t - 1)); }
     const [top, end] = sec.pad;
     v.push(b.left + b.width / 2, b.top + top + (b.height - top - end) / 2, Math.min(b.height - top - end, b.width * 1.15) / H);
     v.push(b.bottom - end);
@@ -117,7 +113,7 @@ export function startScene({ canvas, reduced }) {
 
   function target() {
     // Granica między sekcjami przesuwa się od `from` do `to` wysokości okna i steruje przejściem.
-    const small = W < 800, from = H * (small ? .46 : .9), to = H * (small ? .04 : .1);
+    const small = W < 800, from = H * (small ? .46 : .62), to = H * (small ? .04 : .1);
     let i = 0;
     while (i < sections.length - 1 && sections[i + 1].el.getBoundingClientRect().top < from) i++;
     const t = i ? clamp((from - sections[i].el.getBoundingClientRect().top) / (from - to)) : 1;
@@ -133,7 +129,7 @@ export function startScene({ canvas, reduced }) {
     if (document.hidden) return;
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     if (!start) start = now;
-    const intro = reduced ? 0 : 1 - clamp((now - start - 200) / 2200);
+    const intro = reduced ? 0 : 1 - clamp((now - start - 150) / 1400);
     if (!dirty && !intro) return;
     const T = target(), k = reduced ? 1 : 1 - Math.exp(-dt * 6.8);
     let moving = !!intro;
@@ -146,13 +142,13 @@ export function startScene({ canvas, reduced }) {
     if (Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 1e-3) moving = true;
 
     const gene = sections.find(x => x.name === 'gene'), box = gene.el.getBoundingClientRect();
-    const goal = reduced ? 1 : clamp(-box.top / (box.height - H) / .42);
+    const goal = reduced ? 1 : clamp(-box.top / (box.height - H) / .38);
     pan += (goal - pan) * k; if (Math.abs(goal - pan) > 1e-3) moving = true;
 
     const c = cur, i = ease(intro), small = W < 800, fit = (small ? 1.14 : 1) / c[N + 2];
-    scope.setExploded(clamp(c[7] + i)); // na wejściu mikroskop składa się z części
-    scope.root.rotation.y = c[6] - i * 1.6;
-    scope.turn(c[6] + c[0] * .2, c[7]);
+    scope.setExploded(clamp(c[7] + i * .6)); // na wejściu mikroskop składa się z części
+    scope.root.rotation.y = c[6];
+    scope.turn(c[6], 0);
     scope.setFocus(Object.fromEntries(ids.map((id, n) => [id, c[M + n]])));
     for (const m of scope.chassis) m.color.copy(BODY[T.prev]).lerp(BODY[T.name], T.t);
     at.set(c[3], c[4], c[5]);
@@ -163,9 +159,14 @@ export function startScene({ canvas, reduced }) {
     const unit = .325 * Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]);
     genome.group.position.copy(at); genome.group.quaternion.copy(cam.quaternion); genome.group.scale.setScalar(unit);
     axis.set(0, 1.12, .28).sub(at).applyQuaternion(cam.quaternion.clone().invert());
-    const [A, ca] = GENOME[T.prev], [Z, cz] = GENOME[T.name];
-    PARTS.forEach((n, j) => tone[n].copy(ca[j]).lerp(cz[j], T.t));
-    if (genome.update({ [A]: A === Z ? 1 : 1 - T.t, [Z]: A === Z ? 1 : T.t }, dt, { spin: c[6], radius: .8, pan: ease(pan), level: axis.y / unit, intro: i }, tone, reduced)) moving = true;
+    // Stara mapa gaśnie w pierwszej części przejścia, nowa zapala się w ostatniej. Na wejściu czeka na mikroskop.
+    const late = T.t >= .5, map = GENOME[late ? T.name : T.prev];
+    const show = (late ? clamp((T.t - .7) / .3) : clamp(1 - T.t / .3)) * clamp(1 - intro / .3);
+    genome.group.visible = !!map && show > 0;
+    if (genome.group.visible) {
+      PARTS.forEach((n, j) => tone[n].copy(map[1][j]));
+      if (genome.update(map[0], show, dt, { radius: .8, pan: ease(pan), level: axis.y / unit }, tone, reduced)) moving = true;
+    }
     dirty = moving;
     // Na telefonie model nie wychodzi poza swoje pole, żeby nie zasłaniał tekstu
     const low = small ? clamp(c[N + 3], 0, H) : H;

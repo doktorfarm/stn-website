@@ -938,10 +938,16 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         posAttr.needsUpdate = true;
         axisMat.opacity = Math.min(0.42, eased * 0.52);
     };
-    // Wyróżniona część lekko rośnie; w pliku źródłowym robiło to najechanie myszą.
+    // Wyróżniona część wysuwa się ze złożonego mikroskopu, reszta stoi. Wołać po setExploded.
+    const PULL = {
+        'nosepiece': [0, -0.02, 0.62], 'chassis-arm': [0, 0, -0.62], 'illuminator-base': [0, -0.5, 0],
+        'ocular-head': [0, 0.42, 0], 'specimen-slide': [0, 0.24, 1.06]
+    };
     const setFocus = (weights) => {
-        for (const mod of modules)
-            mod.group.scale.setScalar(1 + 0.07 * (weights[mod.id] || 0));
+        for (const mod of modules) {
+            const w = weights[mod.id] || 0, by = PULL[mod.id];
+            if (w && by) mod.group.position.add(new THREE.Vector3(...by).multiplyScalar(w));
+        }
     };
     // Ruch helisy i rewolweru zależy od przewinięcia, więc w bezruchu nic się nie renderuje.
     const turn = (phase, explode) => {

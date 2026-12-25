@@ -26,7 +26,7 @@ main{overflow-x:clip}
 /* Krawędź sekcji jest wygięta jak soczewka i prostuje się przy wjeździe */
 @media (min-width:800px) and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
   main>section+section{position:relative;view-timeline:--sek}
-  main>section+section::before{content:"";position:absolute;inset:0;z-index:0;background:var(--own);border-radius:50% 50% 0 0/15vh 15vh 0 0;animation:lens linear both;animation-timeline:--sek;animation-range:entry 25% entry 100%}
+  main>section+section::before{content:"";position:absolute;inset:0;z-index:0;background:var(--own);border-radius:50% 50% 0 0/7vh 7vh 0 0;animation:lens linear both;animation-timeline:--sek;animation-range:entry 25% entry 100%}
   @keyframes lens{to{border-radius:50% 50% 0 0/0 0 0 0}}
   #o-nas{--own:var(--paper);background:var(--blue)}#kola{--own:var(--ink);background:var(--paper)}#gen{--own:var(--cross),var(--blue);background:var(--ink)}
   #poradnik{--own:var(--sky);background:var(--blue)}#issc{--own:var(--paper);background:var(--sky)}#dolacz{--own:var(--cross),var(--blue);background:var(--paper)}
@@ -51,11 +51,11 @@ header[data-on=light] .btn,header[data-on=sky] .btn{background:var(--ink);color:
 
 .hero .text{align-self:center;padding-block:96px 48px}
 .lead{margin-top:28px;font-size:clamp(17px,1.4vw,20px)}
-#o-nas .text,#poradnik .text{padding-block:8vh 12vh}
-.intro,#o-nas article,#poradnik article{min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#o-nas .text,#poradnik .text{padding-block:10vh 26vh}
+.intro,#o-nas article,#poradnik article{min-height:30vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #o-nas article p,#poradnik article p:not(.cta){font-size:19px}
 h2+p{margin-top:18px}.intro h2+p{margin-top:6px;font-size:19px}
-#kola .text,#issc .text,#dolacz .text{padding-block:16vh;min-height:150vh}
+#kola .text,#issc .text,#dolacz .text{padding-block:clamp(84px,12vh,130px);min-height:100vh}
 #dolacz .text{min-height:100vh;align-self:center;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 
 label{display:block;margin:30px 0 8px;font-weight:650}
@@ -76,7 +76,7 @@ input{width:100%;max-width:440px;height:52px;padding:0 18px;border:2px solid var
 
 dl{margin-top:40px}dl div{display:grid;grid-template-columns:minmax(0,4.1fr) minmax(0,5fr);align-items:center;gap:20px;padding-block:8px}
 dd{font-size:clamp(58px,7.4vw,112px);line-height:1;font-weight:800;font-stretch:75%;letter-spacing:-.03em;color:var(--blue)}dt{line-height:1.35}
-#issc h3{margin-top:72px}
+#issc h3{margin-top:44px}
 .rows{margin-top:18px}.rows li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:4px 20px;padding-block:14px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
 #dolacz .rows{width:100%;margin:30px 0 26px}#dolacz .rows b{font-size:21px;line-height:1.25}
 
@@ -84,7 +84,7 @@ footer .wrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding-bloc
 footer.blue{background:rgb(33 54 189/.985);position:relative;z-index:2}footer h3{font-size:18px;margin-bottom:8px}footer p{font-size:16px}footer a{display:inline-block;padding-block:6px;margin-right:10px}
 
 /* Zbliżenie: chromosom 11, gen HBB, jedna litera */
-#gen{height:340vh;--l:calc(max(0px,(100vw - 1320px)/2) + max(5vw,20px))}
+#gen{height:240vh;--l:calc(max(0px,(100vw - 1320px)/2) + max(5vw,20px))}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .say{position:absolute;left:var(--l);top:calc(68px + 5vh);width:min(36%,540px)}.say p{margin-top:16px;font-size:19px}
 .gene-stage{position:absolute;left:50%;width:46%;top:76px;height:58%}
@@ -103,23 +103,13 @@ footer.blue{background:rgb(33 54 189/.985);position:relative;z-index:2}footer h3
 :root{view-transition-name:none}::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 
-/* Animacje sterowane przewijaniem w samym CSS, tam gdzie przeglądarka je obsługuje */
-@media (prefers-reduced-motion:no-preference){
-  [data-step] h3,[data-step] p:not(.cta){transition:color .35s}
-  .gl .light [data-step]:not(.on){color:#55607c}
-  @supports (animation-timeline:view()){
-    h1 span{animation:part linear both;animation-timeline:scroll(root);animation-range:0 90vh}
-    h1 span:nth-child(1){--d:-22vw}h1 span:nth-child(2){--d:9vw}h1 span:nth-child(3){--d:-40vw}
-    h2 .w{display:inline-block;transform-origin:0 100%;animation:word linear both;animation-timeline:view();animation-range:entry calc(var(--i)*9%) entry calc(75% + var(--i)*9%)}
-    .say h2 .w{animation-timeline:--gen;animation-range:entry calc(45% + var(--i)*8%) entry calc(65% + var(--i)*8%)}#gen{view-timeline-name:--gen}
-    @keyframes word{from{transform:translateY(.7em) scaleX(.6);font-stretch:75%;opacity:0}to{font-stretch:116%}}
-    .rows li{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
-    @keyframes slide{from{transform:translateX(56px)}}
-    dd{animation:widen linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
-    @keyframes part{20%{transform:none}to{transform:translateX(var(--d))}}
-    @keyframes widen{from{font-stretch:75%}to{font-stretch:112%}}
-  }
-}
+.intro{min-height:36vh}
+/* Tekst stoi. Przy przewijaniu zmienia się tylko to, który krok jest wyróżniony na szynie po lewej. */
+#o-nas article,#poradnik article{padding-left:24px;border-left:3px solid var(--rail,color-mix(in srgb,var(--blue) 22%,transparent))}
+#preparat,.seq{transition:opacity .2s}.gl :is(#preparat,.seq).gone{opacity:0}
+.gl article[data-step]{transition:color .3s,border-color .3s}
+.gl article[data-step]:not(.on){color:#4d5876}
+.gl article.on{--rail:var(--blue)}.gl article.on h3{color:var(--deep)}
 @media (prefers-reduced-motion:reduce){#gen{height:auto}html{scroll-behavior:auto}*{transition:none!important}}
 
 @media (max-width:1100px){.dziedzina ul{columns:1}}
@@ -134,12 +124,12 @@ footer.blue{background:rgb(33 54 189/.985);position:relative;z-index:2}footer h3
   .light .stage{background:var(--paper)}.ink .stage{background:var(--ink)}.sky .stage{background:var(--sky)}
   .hero .text{grid-row:1;padding-block:92px 8px}.hero .stage{position:relative;padding:0;height:44svh}.lead{margin-top:18px}
   .hero .cta{margin-top:20px}
-  #o-nas .text,#poradnik .text{padding-block:28px 0}.intro,#o-nas article,#poradnik article{min-height:50svh}
+  #o-nas .text,#poradnik .text{padding-block:28px 0}.intro,#o-nas article,#poradnik article{min-height:30svh}.intro{min-height:0;padding-bottom:28px}
   #o-nas article p,#poradnik article p:not(.cta){font-size:17px}
   #kola .text,#issc .text,#dolacz .text{padding-block:28px 64px;min-height:0}
   #kola .stage{padding-bottom:34px}#kola #preparat{margin:0 0 -30px;font-size:14px;padding:4px 10px;z-index:4}
   #dolacz .stage{position:relative}
-  #gen{height:300vh}.gene-stage{left:0;width:100%;top:0;height:42svh;padding-top:60px}.say{top:45svh;width:auto;right:20px}.say p{font-size:17px;margin-top:10px}
+  #gen{height:240vh}.gene-stage{left:0;width:100%;top:0;height:42svh;padding-top:60px}.say{top:45svh;width:auto;right:20px}.say p{font-size:17px;margin-top:10px}
   .seq{inset:auto 0 auto;top:calc(45svh + 200px);height:96px}.strip{left:50%}.tell{right:20px;bottom:24px;font-size:15px}
   #menu{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
   #menu span,#menu span::before{display:block;width:24px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .25s}#menu span::before{content:""}

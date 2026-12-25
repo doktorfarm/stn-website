@@ -81,12 +81,6 @@ links.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(fal
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('menu')) { toggleMenu(false); menu.focus(); } });
 matchMedia('(min-width:800px)').addEventListener('change', () => toggleMenu(false));
 
-// Nagłówki: każde słowo to osobny kawałek, który CSS rozciąga przy wjeździe w kadr
-$$('h2').forEach(h => {
-  const words = h.textContent.split(' '); h.textContent = '';
-  words.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; h.append(s, i < words.length - 1 ? ' ' : ''); });
-});
-
 // Sekwencja HBB: kodony z aminokwasami, przewijana do siódmego kodonu
 const seq = $('#sekwencja'), strip = document.createElement('div'), pinned = $('#gen');
 const AMINO = { ATG: 'Met', GTG: 'Val', CAT: 'His', CTG: 'Leu', ACT: 'Thr', CCT: 'Pro', GAG: 'Glu', AAG: 'Lys', TCT: 'Ser', GCC: 'Ala', GTT: 'Val', TGG: 'Trp', GGC: 'Gly', AAC: 'Asn', GAT: 'Asp', GAA: 'Glu', GGT: 'Gly', AGG: 'Arg', CTC: 'Leu', GTC: 'Val', TAC: 'Tyr', ACC: 'Thr', CCC: 'Pro', CAG: 'Gln', TTC: 'Phe' };
@@ -104,8 +98,11 @@ function chrome() {
   nav.dataset.on = at.dataset.band;
   for (const a of links.children) a.toggleAttribute('aria-current', a.hash === '#' + at.id);
   const g = pinned.getBoundingClientRect(), p = still ? 1 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
-  pinned.style.setProperty('--p', Math.min(1, p / .72).toFixed(4)); pinned.classList.toggle('mutated', p > .8);
+  pinned.style.setProperty('--p', Math.min(1, Math.max(0, (p - .38) / .42)).toFixed(4)); pinned.classList.toggle('mutated', p > .86);
   const line = innerHeight * (innerWidth < 800 ? .68 : .5);
+  // Podpis szkiełka i kodony gasną, zanim mikroskop ruszy w dół przez ich miejsce (te same progi co `from` w scene.js)
+  const edge = innerHeight * (innerWidth < 800 ? .46 : .64);
+  for (const e of [label, seq]) e.classList.toggle('gone', e.closest('section').getBoundingClientRect().bottom < edge);
   for (const s of steps) { const r = s.getBoundingClientRect(); s.classList.toggle('on', r.top <= line && r.bottom > line); }
 }
 addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', chrome); chrome();
