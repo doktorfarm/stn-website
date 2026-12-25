@@ -23,7 +23,7 @@ const PARTS_CAM = [[4.7, 2.3, 4.5], [0, 1.4, .1]];
 const SECTIONS = {
   hero: [K.hero, K.hero],
   parts: [key(...PARTS_CAM, -.3, .55), ...['nosepiece', 'chassis-arm', 'illuminator-base', 'ocular-head'].map(id => key(...PARTS_CAM, -.3, 0, id))],
-  slide: [key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide'), key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide')],
+  slide: [key([.5, 2.5, 5], [0, 1.36, .3], .1, 0, 'specimen-slide'), key([.5, 2.5, 5], [0, 1.36, .3], .1, 0, 'specimen-slide')],
   gene: [key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0)],
   guide: [prop('book', .1), prop('book', .1, 1), prop('lab', .1), prop('paper', .1)],
   issc: [prop('podium', -.15), prop('podium', .15)],
@@ -39,7 +39,7 @@ const GENOME = { // sekcje bez wpisu pokazują sam mikroskop
 };
 const PARTS = ['lo', 'hi', 'cen', 'bar', 'text', 'pin'];
 for (const k in GENOME) GENOME[k][1] = GENOME[k][1].map(c => new THREE.Color(c));
-const N = 8, M = N + 4; // wartości klatki, a po nich miejsce na ekranie: x, y, skala, dolna krawędź
+const N = 8, M = N + 6; // wartości klatki, a po nich miejsce na ekranie: x, y, skala, dolna krawędź, wysokość, szerokość
 
 function studio(renderer) { // softboxy ze źródła, rozjaśnione i ochłodzone pod kolory Eventora
   const s = new THREE.Scene(); s.background = new THREE.Color('#6f7fb8');
@@ -83,6 +83,25 @@ export function startScene({ canvas, reduced }) {
   }));
   const footer = document.querySelector('footer'), ids = scope.modules.map(m => m.id);
   let W, H, dirty = true, last = 0, start = 0, cur = null, kind = '', size = 0;
+  // Narożniki wszystkich brył każdego obiektu: z nich liczymy, ile miejsca naprawdę zajmuje na ekranie
+  for (const k in models) {
+    models[k].hull = [];
+    models[k].root.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox(); const { min, max } = o.geometry.boundingBox;
+      const pts = []; for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) pts.push(new THREE.Vector3(x, y, z));
+      models[k].hull.push([o, pts]);
+    });
+  }
+  const spot = new THREE.Vector3();
+  function bounds(root) { // [lewa, górna, prawa, dolna] w pikselach okna
+    const r = [1e9, 1e9, -1e9, -1e9]; root.root.updateMatrixWorld(true); cam.updateMatrixWorld();
+    for (const [o, pts] of root.hull) if (o.visible) for (const p of pts) {
+      spot.copy(p).applyMatrix4(o.matrixWorld).project(cam); const x = (spot.x + 1) / 2 * W, y = (1 - spot.y) / 2 * H;
+      r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y);
+    }
+    return r;
+  }
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, at = new THREE.Vector3();
 
   function resize() {
@@ -102,7 +121,7 @@ export function startScene({ canvas, reduced }) {
     end = top + b.height;
     if (!small && sec.name === 'join') end = Math.min(end, footer.getBoundingClientRect().top); // nad stopką maleje
     const h = Math.max(1, end - pb - top - pt);
-    return [b.left + b.width / 2, top + pt + h / 2, Math.min(h, b.width * 1.15) / H, end - pb];
+    return [b.left + b.width / 2, top + pt + h / 2, Math.min(h, b.width * 1.15) / H, end - pb, h, b.width];
   }
 
   function measure(sec) {
@@ -179,15 +198,25 @@ export function startScene({ canvas, reduced }) {
       scope.setFocus(Object.fromEntries(ids.map((id, n) => [id, c[M + n]])));
       for (const m of scope.chassis) m.color.copy(BODY[T.prev] || BODY[T.name]).lerp(BODY[T.name] || BODY[T.prev], T.t);
     } else models[kind].set(c[7]);
-    cam.position.set(c[0] + mouse.sx * .16, c[1] - mouse.sy * .1, c[2]).sub(at).multiplyScalar(fit).add(at);
-    cam.lookAt(at);
-    cam.setViewOffset(W, H, W / 2 - c[N], H / 2 - c[N + 1], W, H);
+    const aim = (far, dx, dy) => {
+      cam.position.set(c[0] + mouse.sx * .16, c[1] - mouse.sy * .1, c[2]).sub(at).multiplyScalar(fit * far).add(at);
+      cam.lookAt(at); cam.setViewOffset(W, H, W / 2 - c[N] - dx, H / 2 - c[N + 1] - dy, W, H);
+    };
+    aim(1, 0, 0);
+    // Cokolwiek wystaje poza pole (niskie okno, wysunięta część), wraca do niego: najpierw dalej od kamery, potem przesunięcie
+    const pad = small ? 4 : 12, hi = c[N + 1] - c[N + 4] / 2 + pad, lo = c[N + 1] + c[N + 4] / 2 - pad, le = c[N] - c[N + 5] / 2, ri = c[N] + c[N + 5] / 2;
+    let q = bounds(models[kind]), far = 1;
+    for (let n = 0; n < 2; n++) {
+      const over = Math.max((q[3] - q[1]) / Math.max(1, lo - hi), (q[2] - q[0]) / Math.max(1, ri - le));
+      if (over > 1) { far *= over * 1.01; aim(far, 0, 0); q = bounds(models[kind]); }
+    }
+    aim(far, Math.max(0, le - q[0]) - Math.max(0, q[2] - ri), Math.max(0, hi - q[1]) - Math.max(0, q[3] - lo));
     // Genom stoi w płaszczyźnie kadru, na wysokości modelu. Jednostka to połowa pola sceny.
     const unit = .325 * Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]);
     genome.group.position.copy(at); genome.group.quaternion.copy(cam.quaternion); genome.group.scale.setScalar(unit);
     axis.set(0, 1.12, .28).sub(at).applyQuaternion(cam.quaternion.clone().invert());
     // Stara mapa gaśnie, gdy granica sekcji wjeżdża w okno, nowa zapala się, gdy granica minie pole. Na wejściu czeka na mikroskop.
-    const [y1, y2, y3, y4] = small ? [.46, .36, .1, .02] : [.92, .72, .3, .14], old = T.edge > y2;
+    const [y1, y2, y3, y4] = small ? [.46, .36, .1, .02] : [.99, .84, .1, .01], old = T.edge > y2;
     const map = GENOME[old ? T.prev : T.name];
     const show = clamp(old ? (T.edge - y2) / (y1 - y2) : (y3 - T.edge) / (y3 - y4)) * clamp(1 - intro / .3);
     genome.group.visible = !!map && show > 0;

@@ -16,9 +16,9 @@ const F = {
     const a = Math.PI / 2 - (offset[c] + mb) / span * TAU, r = P.radius, x = Math.cos(a), y = Math.sin(a);
     set(o, r * x, r * y, -.35, y, -x, 0, x, y, 0, r * TAU / span, .075);
   },
-  karyo(c, mb, P, o) { // kariogram po obu stronach mikroskopu, żeby go nie zasłaniał: cztery rzędy po 3 + 3
-    const row = Math.floor(c / 6), col = c % 6, k = .36 / longest;
-    set(o, (col < 3 ? -.86 + col * .17 : .5 + (col - 3) * .17), .9 - row * .47 - mb * k, -.2, 0, -1, 0, 1, 0, 0, k, .045);
+  karyo(c, mb, P, o) { // kariogram po obu stronach mikroskopu, żeby go nie zasłaniał: cztery rzędy po 3 + 3, nad szkiełkiem
+    const row = Math.floor(c / 6), col = c % 6, k = .27 / longest;
+    set(o, (col < 3 ? -.86 + col * .17 : .5 + (col - 3) * .17), .9 - row * .35 - mb * k, -.2, 0, -1, 0, 1, 0, 0, k, .045);
   },
   zoom(c, mb, P, o) { // sam chromosom 11; gen HBB wjeżdża na oś optyczną
     const k = 5.4 / CHROMOSOMES[ZOOM][1], at = HBB_AT + (1 - P.pan) * CHROMOSOMES[ZOOM][1] * .24;

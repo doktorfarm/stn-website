@@ -72,7 +72,7 @@ input{width:100%;max-width:440px;height:52px;padding:0 18px;border:2px solid var
 .dziedzina li button{width:100%;min-height:44px;padding:9px 0;border:0;background:none;color:#dfe5fb;font:500 16px/1.35 "Mona Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
 .dziedzina li button.hot{color:var(--sky);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
 .note{margin-top:26px;font-size:15px;color:#bfc8e0}
-#kola .stage{z-index:2}#preparat{align-self:end;margin-bottom:5vh;padding:9px 16px;font-weight:650;text-align:center;pointer-events:none}
+#kola .stage{z-index:2}#kola .stage{padding-bottom:76px}#preparat{align-self:end;margin-bottom:-60px;padding:9px 16px;font-weight:650;text-align:center;pointer-events:none}
 
 dl{margin-top:40px}dl div{display:grid;grid-template-columns:minmax(0,4.1fr) minmax(0,5fr);align-items:center;gap:20px;padding-block:8px}
 dd{font-size:clamp(58px,7.4vw,112px);line-height:1;font-weight:800;font-stretch:75%;letter-spacing:-.03em;color:var(--blue)}dt{line-height:1.35}
