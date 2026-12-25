@@ -1,34 +1,36 @@
-// Scena: jeden mikroskop na całą stronę. Zasada: w danej chwili rusza się jedna rzecz.
+// Scena: mikroskop, a w Poradniku i ISSC obiekty z props.js. Zasada: w danej chwili rusza się jedna rzecz.
+// Obiekt stoi w stałym miejscu okna, cały pod nawigacją; przewija się tło i tekst. Na granicy jeden maleje, a po nim rośnie następny.
 // Przy kolejnych akapitach wysuwa się jedna część, a kamera prawie stoi. Mapa genomu jest tylko tam,
 // gdzie o niej mowa, i między sekcjami gaśnie, zanim pojawi się następna.
 import * as THREE from '../vendor/three.module.js';
 import { buildStnMicroscopeAssembly } from './microscope.js';
 import { createTextures } from './textures.js';
 import { buildGenome } from './genome.js';
+import { buildProps } from './props.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 
-// Klatka: pozycja kamery, punkt patrzenia, obrót modelu, rozsunięcie 0–1, wysunięta część.
-const key = (pos, at, yaw, explode, focus) => ({ v: [...pos, ...at, yaw, explode], focus });
+// Klatka: pozycja kamery, punkt patrzenia, obrót modelu, rozsunięcie 0–1, wysunięta część, obiekt.
+const key = (pos, at, yaw, explode, focus, kind = 'scope') => ({ v: [...pos, ...at, yaw, explode], focus, kind });
+const prop = (kind, yaw, open = 0) => key([1.1, 1.95, 5.3], [0, 1.4, 0], yaw, open, undefined, kind);
 const K = {
   hero: key([3.25, 1.98, 3.85], [0, 1.38, .08], -.22, 0),
   finale: key([-2.95, 1.88, 3.95], [0, 1.36, .06], .28, 0)
 };
-const PARTS_CAM = [[4.7, 2.3, 4.5], [0, 1.4, .1]], GUIDE_CAM = [[4.5, 2.3, 4.5], [0, 1.45, .15]];
+const PARTS_CAM = [[4.7, 2.3, 4.5], [0, 1.4, .1]];
 const SECTIONS = {
   hero: [K.hero, K.hero],
   parts: [key(...PARTS_CAM, -.3, .55), ...['nosepiece', 'chassis-arm', 'illuminator-base', 'ocular-head'].map(id => key(...PARTS_CAM, -.3, 0, id))],
   slide: [key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide'), key([.5, 2.5, 5], [0, 1.36, .3], -.1, 0, 'specimen-slide')],
   gene: [key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0), key([.7, 1.75, 5.2], [0, 1.36, .1], -.15, 0)],
-  // Od rozłożonego do złożonego: badanie nabiera kształtu
-  guide: [key(...GUIDE_CAM, .1, .75), key(...GUIDE_CAM, .1, .55), key(...GUIDE_CAM, .1, .35), key(...GUIDE_CAM, .1, 0)],
-  issc: [key([-3.6, 2.1, 4.3], [0, 1.4, .1], .1, 0), key([-3.6, 2.1, 4.3], [0, 1.4, .1], .4, 0)],
+  guide: [prop('book', .1), prop('book', .1, 1), prop('lab', .1), prop('paper', .1)],
+  issc: [prop('podium', -.15), prop('podium', .15)],
   join: [K.finale, K.finale]
 };
 // Obudowa jest biała na ciemnym tle i kobaltowa na jasnym.
-const BODY = { hero: '#ffffff', parts: '#2b45e6', slide: '#ffffff', gene: '#ffffff', guide: '#2b45e6', issc: '#2b45e6', join: '#ffffff' };
+const BODY = { hero: '#ffffff', parts: '#2b45e6', slide: '#ffffff', gene: '#ffffff', join: '#ffffff' };
 for (const k in BODY) BODY[k] = new THREE.Color(BODY[k]);
 // Układ genomu w sekcji i jego kolory: jasne prążki, ciemne prążki, centromer, słupki gęstości genów, podpisy, geny.
 const COBALT = ['#4d64ee', '#dfe5ff', '#93a3ff', '#93a3ff', '#ffffff', '#ffffff'];
@@ -71,14 +73,16 @@ export function startScene({ canvas, reduced }) {
   // true: szkło bez osobnego przebiegu refrakcji, bo płótno jest przezroczyste
   const scope = buildStnMicroscopeAssembly(tex, true);
   scene.add(scope.root);
+  const models = { scope: { root: scope.root }, ...buildProps() };
+  for (const k in models) if (k !== 'scope') { const g = new THREE.Group(); g.add(models[k].root); models[k].root = g; scene.add(g); }
   const genome = buildGenome(), tone = Object.fromEntries(PARTS.map(n => [n, new THREE.Color()])), axis = new THREE.Vector3();
   scene.add(genome.group); let pan = 0;
 
   const sections = [...document.querySelectorAll('[data-pose]')].map(el => ({
     el, name: el.dataset.pose, stage: el.querySelector('[data-stage]'), steps: [...el.querySelectorAll('[data-step]')]
   }));
-  const ids = scope.modules.map(m => m.id);
-  let W, H, dirty = true, last = 0, start = 0, cur = null;
+  const footer = document.querySelector('footer'), ids = scope.modules.map(m => m.id);
+  let W, H, dirty = true, last = 0, start = 0, cur = null, kind = '', size = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, at = new THREE.Vector3();
 
   function resize() {
@@ -88,8 +92,21 @@ export function startScene({ canvas, reduced }) {
     for (const x of sections) { const c = getComputedStyle(x.stage); x.pad = [parseFloat(c.paddingTop) || 0, parseFloat(c.paddingBottom) || 0]; }
   }
 
+  // Pole obiektu w oknie: środek, wysokość i dolna krawędź. Sekcja, która wjeżdża, dostaje od razu miejsce docelowe.
+  function field(sec) {
+    const b = sec.stage.getBoundingClientRect(), small = W < 800, [pt, pb] = sec.pad;
+    const pin = b.top - (sec.el.querySelector('.pin') || sec.stage).getBoundingClientRect().top; // miejsce po przyklejeniu
+    let top = pin, end = pin + b.height;
+    if (small && sec.name === 'hero') top = Math.max(pin, b.top); // na telefonie stoi pod tekstem i dojeżdża do góry
+    if (small && (sec.name === 'join' || sec.name === 'gene')) top = Math.min(pin, b.top); // tam tekst jedzie razem z polem
+    end = top + b.height;
+    if (!small && sec.name === 'join') end = Math.min(end, footer.getBoundingClientRect().top); // nad stopką maleje
+    const h = Math.max(1, end - pb - top - pt);
+    return [b.left + b.width / 2, top + pt + h / 2, Math.min(h, b.width * 1.15) / H, end - pb];
+  }
+
   function measure(sec) {
-    const r = sec.el.getBoundingClientRect(), b = sec.stage.getBoundingClientRect(), keys = SECTIONS[sec.name];
+    const r = sec.el.getBoundingClientRect(), keys = SECTIONS[sec.name];
     let s; // położenie między klatkami sekcji
     if (sec.steps.length) {
       const line = H * (W < 800 ? .68 : .5);
@@ -98,30 +115,35 @@ export function startScene({ canvas, reduced }) {
       const f = i < c.length - 1 ? clamp((line - c[i]) / (c[i + 1] - c[i])) : 0;
       s = i + ease(clamp((f - .2) / .6)); // przy akapicie kadr stoi, w połowie drogi przechodzi dalej
     } else s = ease(clamp((H * .5 - r.top) / r.height * 1.3 - .15)) * (keys.length - 1);
-    s = Math.min(s, keys.length - 1);
-    const i = Math.min(Math.floor(s), keys.length - 2), t = s - i, A = keys[i], B = keys[i + 1];
-    const v = A.v.map((x, n) => mix(x, B.v[n], t)), focus = {};
+    s = Math.min(s, keys.length - 1); if (reduced) s = Math.round(s);
+    const i = Math.min(Math.floor(s), keys.length - 2), t = s - i, A = keys[i], B = keys[i + 1], near = t < .5 ? A : B;
+    const same = A.kind === B.kind, focus = {};
+    const v = same ? A.v.map((x, n) => mix(x, B.v[n], t)) : [...near.v];
     // Poprzednia część najpierw wraca na miejsce, dopiero potem wysuwa się następna
     if (A.focus === B.focus) { if (A.focus) focus[A.focus] = 1; }
     else { if (A.focus) focus[A.focus] = ease(clamp(1 - 2 * t)); if (B.focus) focus[B.focus] = ease(clamp(2 * t - 1)); }
-    const [top, end] = sec.pad;
-    v.push(b.left + b.width / 2, b.top + top + (b.height - top - end) / 2, Math.min(b.height - top - end, b.width * 1.15) / H);
-    v.push(b.bottom - end);
+    v.push(...field(sec));
     for (const id of ids) v.push(focus[id] || 0);
-    return v;
+    if (reduced && near.kind === 'scope') { K.hero.v.forEach((x, n) => { v[n] = x; }); v.fill(0, M); } // bez rozkładania
+    return { v, kind: near.kind, grow: same ? 1 : Math.abs(2 * t - 1) };
   }
 
   function target() {
     // Granica między sekcjami przesuwa się od `from` do `to` wysokości okna i steruje przejściem.
-    const small = W < 800, from = H * (small ? .46 : .62), to = H * (small ? .04 : .1);
+    const small = W < 800, from = H * (small ? .46 : .92), to = H * (small ? .04 : .3);
     let i = 0;
     while (i < sections.length - 1 && sections[i + 1].el.getBoundingClientRect().top < from) i++;
     const t = i ? clamp((from - sections[i].el.getBoundingClientRect().top) / (from - to)) : 1;
-    let v = measure(sections[i]);
-    const e = reduced ? +(t > .5) : ease(t), prev = sections[Math.max(0, i - (t < 1))].name;
-    if (t < 1) { const a = measure(sections[i - 1]); const low = Math.max(a[N + 3], v[N + 3]); v = v.map((x, n) => mix(a[n], x, e)); v[N + 3] = low; }
-    if (reduced) { K.hero.v.forEach((x, n) => { v[n] = x; }); v.fill(0, M); } // bez rozkładania i obrotu
-    return { v, prev, name: sections[i].name, t: t < 1 ? e : 1 };
+    const e = reduced ? +(t > .5) : ease(t), b = measure(sections[i]);
+    const edge = i ? sections[i].el.getBoundingClientRect().top / H : 0;
+    if (t === 1) return { ...b, prev: sections[i].name, name: sections[i].name, t: 1, edge };
+    const a = measure(sections[i - 1]), names = { prev: sections[i - 1].name, name: sections[i].name, t: e, edge };
+    if (a.kind === b.kind) {
+      const v = b.v.map((x, n) => mix(a.v[n], x, e)); v[N + 3] = Math.max(a.v[N + 3], b.v[N + 3]);
+      return { v, kind: b.kind, grow: Math.min(a.grow, b.grow), ...names };
+    }
+    const c = e < .5 ? a : b;
+    return { ...c, grow: c.grow * clamp(Math.abs(2 * e - 1) * 1.15), ...names };
   }
 
   function frame(now) {
@@ -133,7 +155,8 @@ export function startScene({ canvas, reduced }) {
     if (!dirty && !intro) return;
     const T = target(), k = reduced ? 1 : 1 - Math.exp(-dt * 6.8);
     let moving = !!intro;
-    if (!cur) cur = [...T.v];
+    if (kind !== T.kind) { cur = [...T.v]; size = kind ? 0 : 1; kind = T.kind; } // nowy obiekt zaczyna od zera w swoim kadrze
+    size += (T.grow - size) * (reduced ? 1 : 1 - Math.exp(-dt * 11)); if (Math.abs(T.grow - size) > 1e-3) moving = true;
     T.v.forEach((x, n) => {
       if (n >= N && n < M) { cur[n] = x; return; } // miejsce na ekranie idzie równo z przewijaniem
       const d = x - cur[n]; cur[n] += d * k; if (Math.abs(d) > 3e-4) moving = true;
@@ -146,12 +169,16 @@ export function startScene({ canvas, reduced }) {
     pan += (goal - pan) * k; if (Math.abs(goal - pan) > 1e-3) moving = true;
 
     const c = cur, i = ease(intro), small = W < 800, fit = (small ? 1.14 : 1) / c[N + 2];
-    scope.setExploded(clamp(c[7] + i * .6)); // na wejściu mikroskop składa się z części
-    scope.root.rotation.y = c[6];
-    scope.turn(c[6], 0);
-    scope.setFocus(Object.fromEntries(ids.map((id, n) => [id, c[M + n]])));
-    for (const m of scope.chassis) m.color.copy(BODY[T.prev]).lerp(BODY[T.name], T.t);
     at.set(c[3], c[4], c[5]);
+    for (const k in models) models[k].root.visible = k === kind && size > .01;
+    const model = models[kind].root; // maleje i rośnie wokół środka kadru
+    model.scale.setScalar(Math.max(.01, size)); model.position.copy(at).multiplyScalar(1 - size); model.rotation.y = c[6];
+    if (kind === 'scope') {
+      scope.setExploded(clamp(c[7] + i * .6)); // na wejściu mikroskop składa się z części
+      scope.turn(c[6], 0);
+      scope.setFocus(Object.fromEntries(ids.map((id, n) => [id, c[M + n]])));
+      for (const m of scope.chassis) m.color.copy(BODY[T.prev] || BODY[T.name]).lerp(BODY[T.name] || BODY[T.prev], T.t);
+    } else models[kind].set(c[7]);
     cam.position.set(c[0] + mouse.sx * .16, c[1] - mouse.sy * .1, c[2]).sub(at).multiplyScalar(fit).add(at);
     cam.lookAt(at);
     cam.setViewOffset(W, H, W / 2 - c[N], H / 2 - c[N + 1], W, H);
@@ -159,9 +186,10 @@ export function startScene({ canvas, reduced }) {
     const unit = .325 * Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]);
     genome.group.position.copy(at); genome.group.quaternion.copy(cam.quaternion); genome.group.scale.setScalar(unit);
     axis.set(0, 1.12, .28).sub(at).applyQuaternion(cam.quaternion.clone().invert());
-    // Stara mapa gaśnie w pierwszej części przejścia, nowa zapala się w ostatniej. Na wejściu czeka na mikroskop.
-    const late = T.t >= .5, map = GENOME[late ? T.name : T.prev];
-    const show = (late ? clamp((T.t - .7) / .3) : clamp(1 - T.t / .3)) * clamp(1 - intro / .3);
+    // Stara mapa gaśnie, gdy granica sekcji wjeżdża w okno, nowa zapala się, gdy granica minie pole. Na wejściu czeka na mikroskop.
+    const [y1, y2, y3, y4] = small ? [.46, .36, .1, .02] : [.92, .72, .3, .14], old = T.edge > y2;
+    const map = GENOME[old ? T.prev : T.name];
+    const show = clamp(old ? (T.edge - y2) / (y1 - y2) : (y3 - T.edge) / (y3 - y4)) * clamp(1 - intro / .3);
     genome.group.visible = !!map && show > 0;
     if (genome.group.visible) {
       PARTS.forEach((n, j) => tone[n].copy(map[1][j]));

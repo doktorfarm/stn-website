@@ -100,9 +100,9 @@ function chrome() {
   const g = pinned.getBoundingClientRect(), p = still ? 1 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
   pinned.style.setProperty('--p', Math.min(1, Math.max(0, (p - .38) / .42)).toFixed(4)); pinned.classList.toggle('mutated', p > .86);
   const line = innerHeight * (innerWidth < 800 ? .68 : .5);
-  // Podpis szkiełka i kodony gasną, zanim mikroskop ruszy w dół przez ich miejsce (te same progi co `from` w scene.js)
-  const edge = innerHeight * (innerWidth < 800 ? .46 : .64);
-  for (const e of [label, seq]) e.classList.toggle('gone', e.closest('section').getBoundingClientRect().bottom < edge);
+  // Mikroskop stoi w oknie, a podpis szkiełka i kodony odjeżdżają z sekcją: gasną, zanim na niego wjadą
+  const phone = innerWidth < 800;
+  for (const [e, edge] of [[label, phone ? .46 : .98], [seq, phone ? 0 : .94]]) e.classList.toggle('gone', e.closest('section').getBoundingClientRect().bottom < innerHeight * edge);
   for (const s of steps) { const r = s.getBoundingClientRect(); s.classList.toggle('on', r.top <= line && r.bottom > line); }
 }
 addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', chrome); chrome();
