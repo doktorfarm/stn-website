@@ -93,19 +93,29 @@ HBB.match(/.../g).forEach((c, i) => {
 
 // Pasek nawigacji przejmuje kolor sekcji, nad którą stoi
 const nav = $('header'), bands = $$('[data-band]'), steps = $$('[data-step]');
+// Zbliżenie jest przyklejone tylko wtedy, gdy cała jego treść mieści się w oknie
+function roomy() {
+  pinned.classList.add('flow');
+  pinned.classList.toggle('flow', pinned.firstElementChild.offsetHeight > innerHeight);
+}
 function chrome() {
   const at = bands.findLast(b => b.getBoundingClientRect().top <= 34) || bands[0];
   nav.dataset.on = at.dataset.band;
   for (const a of links.children) a.toggleAttribute('aria-current', a.hash === '#' + at.id);
-  const g = pinned.getBoundingClientRect(), p = still ? 1 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
+  const g = pinned.getBoundingClientRect(), flow = pinned.classList.contains('flow');
+  const p = still ? 1 : flow ? .38 + .52 * (.95 - seq.getBoundingClientRect().top / innerHeight) / .6 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
   pinned.style.setProperty('--p', Math.min(1, Math.max(0, (p - .38) / .42)).toFixed(4)); pinned.classList.toggle('mutated', p > .86);
   const line = innerHeight * (innerWidth < 800 ? .68 : .5);
   // Mikroskop stoi w oknie, a podpis szkiełka i kodony odjeżdżają z sekcją: gasną, zanim na niego wjadą
   const phone = innerWidth < 800;
-  for (const [e, edge] of [[label, phone ? .46 : .98], [seq, phone ? 0 : .94]]) e.classList.toggle('gone', e.closest('section').getBoundingClientRect().bottom < innerHeight * edge);
+  for (const [e, edge] of [[label, phone ? .46 : .98], [seq, phone || flow ? 0 : .94]]) {
+    const r = e.closest('section').getBoundingClientRect(); // na telefonie podpis czeka, aż mikroskop znajdzie się nad nim
+    e.classList.toggle('gone', r.bottom < innerHeight * edge || (phone && e === label && r.top > innerHeight * .06));
+  }
   for (const s of steps) { const r = s.getBoundingClientRect(); s.classList.toggle('on', r.top <= line && r.bottom > line); }
 }
-addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', chrome); chrome();
+addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', () => { roomy(); chrome(); }); roomy(); chrome();
+document.fonts.ready.then(() => { roomy(); chrome(); });
 
 // Krój pisma musi być gotowy, zanim napisy trafią na tekstury modelu
 await Promise.race([document.fonts.load('700 50px "Mona Sans"', 'STN ąęłż'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});

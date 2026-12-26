@@ -116,8 +116,10 @@ export function startScene({ canvas, reduced }) {
     const b = sec.stage.getBoundingClientRect(), small = W < 800, [pt, pb] = sec.pad;
     const pin = b.top - (sec.el.querySelector('.pin') || sec.stage).getBoundingClientRect().top; // miejsce po przyklejeniu
     let top = pin, end = pin + b.height;
-    if (small && sec.name === 'hero') top = Math.max(pin, b.top); // na telefonie stoi pod tekstem i dojeżdża do góry
-    if (small && (sec.name === 'join' || sec.name === 'gene')) top = Math.min(pin, b.top); // tam tekst jedzie razem z polem
+    // Na telefonie hero stoi pod tekstem, a nowy obiekt wjeżdża razem ze swoją sekcją i dopiero u góry staje
+    if (small && ['hero', 'guide', 'issc'].includes(sec.name)) top = Math.max(pin, b.top);
+    if (small && sec.name === 'join') top = b.top;
+    if (sec.name === 'gene' && (small || sec.el.classList.contains('flow'))) top = Math.min(pin, b.top); // tekst jedzie razem z polem
     end = top + b.height;
     if (!small && sec.name === 'join') end = Math.min(end, footer.getBoundingClientRect().top); // nad stopką maleje
     const h = Math.max(1, end - pb - top - pt);
@@ -149,9 +151,12 @@ export function startScene({ canvas, reduced }) {
 
   function target() {
     // Granica między sekcjami przesuwa się od `from` do `to` wysokości okna i steruje przejściem.
-    const small = W < 800, from = H * (small ? .46 : .92), to = H * (small ? .04 : .3);
+    // Na telefonie wymiana obiektu trwa, gdy pole nowej sekcji jest już w oknie, żeby nie zostawało puste.
+    const small = W < 800, sort = n => SECTIONS[sections[n].name].at(-1).kind;
+    const span = n => !small ? [.92, .3] : n && sort(n - 1) !== SECTIONS[sections[n].name][0].kind ? [.8, .25] : [.46, .04];
     let i = 0;
-    while (i < sections.length - 1 && sections[i + 1].el.getBoundingClientRect().top < from) i++;
+    while (i < sections.length - 1 && sections[i + 1].el.getBoundingClientRect().top < H * span(i + 1)[0]) i++;
+    const [from, to] = span(i).map(x => x * H);
     const t = i ? clamp((from - sections[i].el.getBoundingClientRect().top) / (from - to)) : 1;
     const e = reduced ? +(t > .5) : ease(t), b = measure(sections[i]);
     const edge = i ? sections[i].el.getBoundingClientRect().top / H : 0;
@@ -165,8 +170,8 @@ export function startScene({ canvas, reduced }) {
     return { ...c, grow: c.grow * clamp(Math.abs(2 * e - 1) * 1.15), ...names };
   }
 
+  function tick(now) { requestAnimationFrame(tick); frame(now); }
   function frame(now) {
-    requestAnimationFrame(frame);
     if (document.hidden) return;
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     if (!start) start = now;
@@ -184,7 +189,7 @@ export function startScene({ canvas, reduced }) {
     if (Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 1e-3) moving = true;
 
     const gene = sections.find(x => x.name === 'gene'), box = gene.el.getBoundingClientRect();
-    const goal = reduced ? 1 : clamp(-box.top / (box.height - H) / .38);
+    const goal = reduced ? 1 : gene.el.classList.contains('flow') ? clamp(1 - box.top / H * 1.6) : clamp(-box.top / (box.height - H) / .38);
     pan += (goal - pan) * k; if (Math.abs(goal - pan) > 1e-3) moving = true;
 
     const c = cur, i = ease(intro), small = W < 800, fit = (small ? 1.14 : 1) / c[N + 2];
@@ -218,7 +223,7 @@ export function startScene({ canvas, reduced }) {
     // Stara mapa gaśnie, gdy granica sekcji wjeżdża w okno, nowa zapala się, gdy granica minie pole. Na wejściu czeka na mikroskop.
     const [y1, y2, y3, y4] = small ? [.46, .36, .1, .02] : [.99, .84, .1, .01], old = T.edge > y2;
     const map = GENOME[old ? T.prev : T.name];
-    const show = clamp(old ? (T.edge - y2) / (y1 - y2) : (y3 - T.edge) / (y3 - y4)) * clamp(1 - intro / .3);
+    const show = clamp(old ? (T.edge - y2) / (y1 - y2) : (y3 - T.edge) / (y3 - y4)) * clamp(1 - intro / .3) * (kind === 'scope' ? clamp(size) : 0); // bez mikroskopu nie ma mapy
     genome.group.visible = !!map && show > 0;
     if (genome.group.visible) {
       PARTS.forEach((n, j) => tone[n].copy(map[1][j]));
@@ -234,12 +239,13 @@ export function startScene({ canvas, reduced }) {
 
   const wake = () => { dirty = true; };
   addEventListener('scroll', wake, { passive: true });
-  new ResizeObserver(resize).observe(canvas);
+  // Zmiana rozmiaru czyści płótno, więc rysujemy od razu, inaczej obiekt migałby przy każdym ruchu krawędzi okna
+  new ResizeObserver(() => { resize(); if (start) frame(performance.now()); }).observe(canvas);
   new ResizeObserver(wake).observe(document.body);
   if (matchMedia('(hover: hover)').matches && !reduced) addEventListener('pointermove', e => {
     mouse.x = e.clientX / W * 2 - 1; mouse.y = e.clientY / H * 2 - 1; dirty = true;
   }, { passive: true });
 
-  resize(); requestAnimationFrame(frame);
+  resize(); requestAnimationFrame(tick);
   return { field(n) { genome.highlight(n); dirty = true; }, label(text) { tex.writeLabel(text); dirty = true; } };
 }
