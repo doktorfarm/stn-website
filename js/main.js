@@ -81,12 +81,6 @@ links.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(fal
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('menu')) { toggleMenu(false); menu.focus(); } });
 matchMedia('(min-width:800px)').addEventListener('change', () => toggleMenu(false));
 
-// Nagłówki: każde słowo to osobny kawałek, który CSS rozciąga przy wjeździe w kadr
-$$('h2').forEach(h => {
-  const words = h.textContent.split(' '); h.textContent = '';
-  words.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; h.append(s, i < words.length - 1 ? ' ' : ''); });
-});
-
 // Sekwencja HBB: kodony z aminokwasami, przewijana do siódmego kodonu
 const seq = $('#sekwencja'), strip = document.createElement('div'), pinned = $('#gen');
 const AMINO = { ATG: 'Met', GTG: 'Val', CAT: 'His', CTG: 'Leu', ACT: 'Thr', CCT: 'Pro', GAG: 'Glu', AAG: 'Lys', TCT: 'Ser', GCC: 'Ala', GTT: 'Val', TGG: 'Trp', GGC: 'Gly', AAC: 'Asn', GAT: 'Asp', GAA: 'Glu', GGT: 'Gly', AGG: 'Arg', CTC: 'Leu', GTC: 'Val', TAC: 'Tyr', ACC: 'Thr', CCC: 'Pro', CAG: 'Gln', TTC: 'Phe' };
@@ -99,16 +93,29 @@ HBB.match(/.../g).forEach((c, i) => {
 
 // Pasek nawigacji przejmuje kolor sekcji, nad którą stoi
 const nav = $('header'), bands = $$('[data-band]'), steps = $$('[data-step]');
+// Zbliżenie jest przyklejone tylko wtedy, gdy cała jego treść mieści się w oknie
+function roomy() {
+  pinned.classList.add('flow');
+  pinned.classList.toggle('flow', pinned.firstElementChild.offsetHeight > innerHeight);
+}
 function chrome() {
   const at = bands.findLast(b => b.getBoundingClientRect().top <= 34) || bands[0];
   nav.dataset.on = at.dataset.band;
   for (const a of links.children) a.toggleAttribute('aria-current', a.hash === '#' + at.id);
-  const g = pinned.getBoundingClientRect(), p = still ? 1 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
-  pinned.style.setProperty('--p', Math.min(1, p / .72).toFixed(4)); pinned.classList.toggle('mutated', p > .8);
+  const g = pinned.getBoundingClientRect(), flow = pinned.classList.contains('flow');
+  const p = still ? 1 : flow ? .38 + .52 * (.95 - seq.getBoundingClientRect().top / innerHeight) / .6 : Math.min(1, Math.max(0, -g.top / (g.height - innerHeight)));
+  pinned.style.setProperty('--p', Math.min(1, Math.max(0, (p - .38) / .42)).toFixed(4)); pinned.classList.toggle('mutated', p > .86);
   const line = innerHeight * (innerWidth < 800 ? .68 : .5);
+  // Mikroskop stoi w oknie, a podpis szkiełka i kodony odjeżdżają z sekcją: gasną, zanim na niego wjadą
+  const phone = innerWidth < 800;
+  for (const [e, edge] of [[label, phone ? .46 : .98], [seq, phone || flow ? 0 : .94]]) {
+    const r = e.closest('section').getBoundingClientRect(); // na telefonie podpis czeka, aż mikroskop znajdzie się nad nim
+    e.classList.toggle('gone', r.bottom < innerHeight * edge || (phone && e === label && r.top > innerHeight * .06));
+  }
   for (const s of steps) { const r = s.getBoundingClientRect(); s.classList.toggle('on', r.top <= line && r.bottom > line); }
 }
-addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', chrome); chrome();
+addEventListener('scroll', chrome, { passive: true }); addEventListener('resize', () => { roomy(); chrome(); }); roomy(); chrome();
+document.fonts.ready.then(() => { roomy(); chrome(); });
 
 // Krój pisma musi być gotowy, zanim napisy trafią na tekstury modelu
 await Promise.race([document.fonts.load('700 50px "Mona Sans"', 'STN ąęłż'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});

@@ -235,7 +235,7 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         clearcoat: 0.3,
     }));
     const slideLabelMat = trackMat(new THREE.MeshStandardMaterial({
-        map: textures.slideLabel,
+        map: textures.slideLabel, emissiveMap: textures.slideLabel, emissive: 0xffffff, emissiveIntensity: 0.3,
         metalness: 0.02,
         roughness: 0.86,
     }));
@@ -938,10 +938,20 @@ export function buildStnMicroscopeAssembly(textures, isSoftwareGl) {
         posAttr.needsUpdate = true;
         axisMat.opacity = Math.min(0.42, eased * 0.52);
     };
-    // Wyróżniona część lekko rośnie; w pliku źródłowym robiło to najechanie myszą.
+    // Wyróżniona część wysuwa się ze złożonego mikroskopu, reszta stoi. Wołać po setExploded.
+    const PULL = {
+        'nosepiece': [0, -0.02, 0.62], 'chassis-arm': [0, 0, -0.62], 'illuminator-base': [0, -0.5, 0],
+        'ocular-head': [0, 0.42, 0], 'specimen-slide': [0, -0.3, 1.2]
+    };
     const setFocus = (weights) => {
-        for (const mod of modules)
-            mod.group.scale.setScalar(1 + 0.07 * (weights[mod.id] || 0));
+        for (const mod of modules) {
+            const w = weights[mod.id] || 0, by = PULL[mod.id];
+            if (w && by) mod.group.position.add(new THREE.Vector3(...by).multiplyScalar(w));
+            if (mod.id === 'specimen-slide') { // szkiełko staje przodem do widza i rośnie, żeby dało się przeczytać nazwę koła
+                mod.group.rotation.x += 1.32 * w;
+                mod.group.scale.setScalar(1 + 1.5 * w);
+            }
+        }
     };
     // Ruch helisy i rewolweru zależy od przewinięcia, więc w bezruchu nic się nie renderuje.
     const turn = (phase, explode) => {
